@@ -203,6 +203,21 @@ npm view @dreamariner/dsh-ui-cell dist-tags   # latest 是否指向它
 若日志里出现 `PUT 401`：npm 会弹**网页登录**（`verbose web auth opening url pair`），
 在浏览器里完成认证后 npm 会自动重试并拿到 `202`。
 
+### 0.7.0 实测补充（2026-11-30）：token 过期伪装成 PUT 404 + 发布动作强制网页认证
+
+- **先验身份再发**：旧 token 失效时 `npm whoami` 报 401，但 `pnpm publish` 的 PUT 报的是
+  **404**（npm 把「无权发布」伪装成「资源不存在」，与上面 0.6.0 那次的 401 是两条不同
+  故障路径）。发布前先 `npm whoami` 一声，401 就先刷新 token。
+- **刷新 token**：`npm login --auth-type=web` 在后台（无 TTY）也能走通：登录 URL 打在
+  stdout 里，浏览器完成认证即写入新 token，进程退出码 0。
+- **publish 动作本身要网页认证**（npm 的 bypass2FA 收紧新政，登录 notice 里给了预告）：
+  `pnpm publish` 打出 auth pair URL 后**直接退出不等待**；无 TTY 的 `npm publish` 同样
+  不等待。实测可行的是 `script -q /dev/null npm publish`（pty 伪装终端）：npm 打印认证
+  URL 并挂起轮询，浏览器完成认证后自动重试拿到写入（`+ @dreamariner/dsh-ui-cell@<版本>`）。
+  认证 URL 有几分钟时效；无 TTY 捕获的输出里它会被脱敏成 `***`，pty 路径不脱敏。
+- 传播实测比 0.6.0 那次略慢：`+` 成功行后 **约 4 分钟** registry 的 `dist-tags.latest`
+  才翻转，轮询判据不变。
+
 ### 传播要多久
 
 npm 自己的提示是 "may take a few minutes"，实测从 `PUT 202` 到 registry 元数据可见
