@@ -126,7 +126,9 @@ const TONE_CLASS: Record<ChartTone, string | undefined> = {
 /**
  * 趋势组合图：分组柱 + 叠加折线 + 当前项高亮。
  * 结构：绘图区（柱行 + 覆盖其上的 absolute 折线 SVG）与刻度行是两组同 gap 同等分的 flex 槽，
- * 槽中心天然对齐；折线点位 x = (i + 0.5) / n × 100（viewBox 归一化 + preserveAspectRatio none
+ * 槽中心天然对齐；柱组在槽内居中（barStack 的 justify-content: center，柱有宽度上限不满槽宽，
+ * 不居中就贴槽左沿、与槽心错开），故柱组中心 = 槽心 = 标签中心 = 折线点位 x，四者同一条竖线；
+ * 折线点位 x = (i + 0.5) / n × 100（viewBox 归一化 + preserveAspectRatio none
  * 拉伸，non-scaling-stroke 保线宽）；高亮打点用 HTML dot（百分比定位，无 SVG 变形问题）。
  */
 export const TrendChart = forwardRef<HTMLDivElement, TrendChartProps>(

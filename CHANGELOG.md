@@ -25,6 +25,12 @@
 
 ### 修复（消费端重新 `add --force` 才能吃到）
 
+- **趋势图的柱组与刻度标签没对齐（issue 042）**：柱有 16px 宽度上限、不满槽宽，
+  而 `.barStack` 没写 `justify-content`，整组柱按 flex-start 贴槽左沿；刻度标签居槽心、
+  折线点位也在槽心，于是柱组与标签差半个柱组（实测偏左 21.9px）。
+  现在 `.barStack` 加 `justify-content: center`，柱组中心 = 槽心 = 标签中心 = 折线点位 x。
+  **要重新 add 的条目**：chart。
+
 - **select 弹层在 Windows 深色主题下仍白底（issue 040，修正 039 的根因判断）**：
   039 认为弹层只认 `color-scheme`，实测不成立。Windows / Linux 上展开列表是页面外的
   系统控件，底色取自 select 元素自身的 `background`，条目文字取自 `option` 的 `color`；

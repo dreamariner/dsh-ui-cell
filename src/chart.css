@@ -84,10 +84,14 @@
   justify-content: flex-end;
 }
 
+/* 柱组在槽内居中：柱有 max-width 上限（16px），不满槽宽，
+   不居中就贴槽左沿，与「槽心居中」的刻度标签错开半个柱组。
+   槽心 = 标签中心 = 折线点位 x，三者必须同一条竖线。 */
 .barStack {
   display: flex;
   gap: var(--dsh-space-2);
   align-items: flex-end;
+  justify-content: center;
   height: 100%;
 }
 
