@@ -12,9 +12,13 @@
 }
 
 /* 触发器是 combobox 按钮：外观与旧版 native select 一致（chevron 收进 flex 流，
-   离右边框 8px、与文字间隔 6px，几何与 014 时代的组合值方案等价但不再需要例外登记）。 */
+   离右边框 8px、与文字间隔 6px，几何与 014 时代的组合值方案等价但不再需要例外登记）。
+   width:100% 铺满包裹层：包裹层 shrink-to-fit 时二者同宽（无感），
+   消费端把包裹层撑宽时（如 config-field 的 .selectStretch）触发器跟着铺满
+   （旧 native select 同款行为，041 验收实测补回）。 */
 .trigger {
   display: inline-flex;
+  width: 100%;
   align-items: center;
   gap: var(--dsh-space-6);
   box-sizing: border-box;

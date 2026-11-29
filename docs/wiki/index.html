@@ -1609,9 +1609,13 @@ body[data-ds-dark-theme] {
 }
 
 /* 触发器是 combobox 按钮：外观与旧版 native select 一致（chevron 收进 flex 流，
-   离右边框 8px、与文字间隔 6px，几何与 014 时代的组合值方案等价但不再需要例外登记）。 */
+   离右边框 8px、与文字间隔 6px，几何与 014 时代的组合值方案等价但不再需要例外登记）。
+   width:100% 铺满包裹层：包裹层 shrink-to-fit 时二者同宽（无感），
+   消费端把包裹层撑宽时（如 config-field 的 .selectStretch）触发器跟着铺满
+   （旧 native select 同款行为，041 验收实测补回）。 */
 .duc-select-trigger {
   display: inline-flex;
+  width: 100%;
   align-items: center;
   gap: var(--dsh-space-6);
   box-sizing: border-box;
@@ -5521,10 +5525,14 @@ button.duc-disclosure-row-leading {
   justify-content: flex-end;
 }
 
+/* 柱组在槽内居中：柱有 max-width 上限（16px），不满槽宽，
+   不居中就贴槽左沿，与「槽心居中」的刻度标签错开半个柱组。
+   槽心 = 标签中心 = 折线点位 x，三者必须同一条竖线。 */
 .duc-chart-barStack {
   display: flex;
   gap: var(--dsh-space-2);
   align-items: flex-end;
+  justify-content: center;
   height: 100%;
 }
 
@@ -8317,9 +8325,13 @@ Error generating stack: `+i.message+`
 }
 
 /* \u89E6\u53D1\u5668\u662F combobox \u6309\u94AE\uFF1A\u5916\u89C2\u4E0E\u65E7\u7248 native select \u4E00\u81F4\uFF08chevron \u6536\u8FDB flex \u6D41\uFF0C
-   \u79BB\u53F3\u8FB9\u6846 8px\u3001\u4E0E\u6587\u5B57\u95F4\u9694 6px\uFF0C\u51E0\u4F55\u4E0E 014 \u65F6\u4EE3\u7684\u7EC4\u5408\u503C\u65B9\u6848\u7B49\u4EF7\u4F46\u4E0D\u518D\u9700\u8981\u4F8B\u5916\u767B\u8BB0\uFF09\u3002 */
+   \u79BB\u53F3\u8FB9\u6846 8px\u3001\u4E0E\u6587\u5B57\u95F4\u9694 6px\uFF0C\u51E0\u4F55\u4E0E 014 \u65F6\u4EE3\u7684\u7EC4\u5408\u503C\u65B9\u6848\u7B49\u4EF7\u4F46\u4E0D\u518D\u9700\u8981\u4F8B\u5916\u767B\u8BB0\uFF09\u3002
+   width:100% \u94FA\u6EE1\u5305\u88F9\u5C42\uFF1A\u5305\u88F9\u5C42 shrink-to-fit \u65F6\u4E8C\u8005\u540C\u5BBD\uFF08\u65E0\u611F\uFF09\uFF0C
+   \u6D88\u8D39\u7AEF\u628A\u5305\u88F9\u5C42\u6491\u5BBD\u65F6\uFF08\u5982 config-field \u7684 .selectStretch\uFF09\u89E6\u53D1\u5668\u8DDF\u7740\u94FA\u6EE1
+   \uFF08\u65E7 native select \u540C\u6B3E\u884C\u4E3A\uFF0C041 \u9A8C\u6536\u5B9E\u6D4B\u8865\u56DE\uFF09\u3002 */
 .duc-select-trigger {
   display: inline-flex;
+  width: 100%;
   align-items: center;
   gap: var(--dsh-space-6);
   box-sizing: border-box;
@@ -12015,10 +12027,14 @@ button.duc-disclosure-row-leading {
   justify-content: flex-end;
 }
 
+/* \u67F1\u7EC4\u5728\u69FD\u5185\u5C45\u4E2D\uFF1A\u67F1\u6709 max-width \u4E0A\u9650\uFF0816px\uFF09\uFF0C\u4E0D\u6EE1\u69FD\u5BBD\uFF0C
+   \u4E0D\u5C45\u4E2D\u5C31\u8D34\u69FD\u5DE6\u6CBF\uFF0C\u4E0E\u300C\u69FD\u5FC3\u5C45\u4E2D\u300D\u7684\u523B\u5EA6\u6807\u7B7E\u9519\u5F00\u534A\u4E2A\u67F1\u7EC4\u3002
+   \u69FD\u5FC3 = \u6807\u7B7E\u4E2D\u5FC3 = \u6298\u7EBF\u70B9\u4F4D x\uFF0C\u4E09\u8005\u5FC5\u987B\u540C\u4E00\u6761\u7AD6\u7EBF\u3002 */
 .duc-chart-barStack {
   display: flex;
   gap: var(--dsh-space-2);
   align-items: flex-end;
+  justify-content: center;
   height: 100%;
 }
 

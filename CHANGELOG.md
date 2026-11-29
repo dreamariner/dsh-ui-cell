@@ -21,6 +21,8 @@
 - **护栏口径升级**：仓内任何组件再渲染原生 `<select>` 直接红（此前只要求
   `appearance: none` 收箭头）；select.css 的 28px 组合值例外随自绘化删除
   （chevron 收进 flex 流，几何不变）。
+  文档站实测验收补回一处：触发器 `width: 100%` 铺满包裹层（消费端撑宽包裹层时
+  跟着铺满，对齐旧 native select 行为；shrink-to-fit 场景二者同宽，无视觉变化）。
   **要重新 add 的条目**：select / config-field。
 
 ### 修复（消费端重新 `add --force` 才能吃到）

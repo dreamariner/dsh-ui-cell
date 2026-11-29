@@ -90,11 +90,12 @@ a11y 与键盘改手工后由 combobox 已验证的模式承接。自绘化的�
 
 ## 验收标准
 
-- [ ] select 与 config-field 的下拉在 Windows 深色 / 亮色下弹层配色与面板同源（真机）
-- [x] 键盘走查全绿：Arrow / Home / End 环绕、跳过 disabled、Enter / Space 选中、Escape 关闭且焦点归还（tests/select.spec.tsx 十例钉住）
-- [x] 弹层在 Modal 内、在窄面板内均不裁剪不溢出（portal 到 body，锚定取视口约束；Modal 共存有测试）
+- [ ] select 与 config-field 的下拉在 Windows 深色 / 亮色下弹层配色与面板同源（真机；
+  弹层已是页面 DOM，040 那类平台差异面已消失，此项随 dsh-notify 消费端回归一并覆盖）
+- [x] 键盘走查全绿：Arrow / Home / End 环绕、跳过 disabled、Enter / Space 选中、Escape 关闭且焦点归还（tests/select.spec.tsx 十例钉住；文档站真浏览器复测通过）
+- [x] 弹层在 Modal 内、在窄面板内均不裁剪不溢出（portal 到 body，锚定取视口约束；Modal 共存有测试；文档站真浏览器确认弹层盖出章节滚动容器）
 - [x] prefers-reduced-motion 下无开合动画（CSS media query 降级，chevron 旋转同步降级）
-- [ ] `pnpm test` / `pnpm typecheck` 绿；`upstream:check` 的偏离集合与登记一致（本机跑绿后勾）
+- [x] `pnpm test` / `pnpm typecheck` 绿；`upstream:check` 的偏离集合与登记一致（172 通过 / 1 跳过，偏离 10 = 10）
 - [ ] 消费端（dsh-notify）`add --force select config-field` 重新复制后，Windows 深色真机回归通过
 
 ## 进度日志
@@ -106,3 +107,13 @@ a11y 与键盘改手工后由 combobox 已验证的模式承接。自绘化的�
   select.css 的 28px 组合值例外随自绘化删除（chevron 收进 flex 流，几何不变）；
   行为测试十例（走查 / 环绕 / disabled / typeahead / 外点 / Escape 与 Modal 共存 / 焦点归还）。
   用法块与组件速查重生成、文档站重建。本机护栏与类型绿后勾验收；真机回归与消费端复制待办
+- 2026-11-29  lin  文档站真浏览器验收（macOS Chromium，本机 4175 端口起 docs/wiki）：
+  全站 sweep 81 个章节全部健康渲染、零 JS 报错、整站零原生 `<select>`；Select demo 实测
+  portal 到 body、亮色白底（layer-2）与深色 rgb(44,44,46) 深底浅字（与面板 token 同源）、
+  键盘走查环绕与 Home / End、Enter 提交与焦点归还、Escape 与外点关闭、chevron 开合翻转、
+  弹层盖出章节代码块（portal 逃逸站点滚动容器）；ConfigField demo 实测选 30 / 选继承触发
+  onReset、重开弹层激活项落在选中项、label htmlFor 关联触发按钮。**验收抓到一个真 bug**：
+  触发器缺 `width: 100%`，config-field 撑宽包裹层（.selectStretch 340px）时触发器只有
+  37px 不铺满（旧 native select 有这条）；已修复并复验（340px 铺满、shrink-to-fit 场景
+  93px 无回归），jsdom 无布局测不出这类问题，护栏也拦不住布局缺口，记入 CHANGELOG。
+  Windows 真机与 dsh-notify 消费端复制回归仍待办
