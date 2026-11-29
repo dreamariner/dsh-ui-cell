@@ -2,6 +2,17 @@
 
 本文件记**发出去的版本**。开发中的变更看 `docs/issues/`（每条一个 issue，收尾即归档）。
 
+## 未发布
+
+### 修复（消费端重新 `add --force` 才能吃到）
+
+- **select 的 value / options[].value / defaultValue 放宽为接受 number**（与原生 select
+  一致）：0.7.0 自绘化时钉死 string，消费端传数字 id（如 `value={walletId}`、
+  `options={[{ value: c.id, … }]}`）直接类型报错（dsh-ledger 迁移实证）。内部按 DOM
+  语义归一：`String(value)` 后比对，`event.target.value` 恒为 string（原生语义，
+  消费端要数字自己 `Number()`）。**要重新 add 的条目**：select / config-field
+  （config-field 组合 select，闭包自动带上）。
+
 ## 0.7.0 — 2026-11-29
 
 ### 新能力与改进（消费端重新 `add --force` 才能吃到）

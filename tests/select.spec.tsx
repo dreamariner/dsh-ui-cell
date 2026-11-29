@@ -26,7 +26,13 @@ let root: Root | undefined
 let container: HTMLDivElement | undefined
 let changed: string | null = null
 
-type RenderProps = { value?: string; defaultValue?: string; options?: SelectOption[]; disabled?: boolean }
+type RenderProps = {
+  value?: string | number
+  defaultValue?: string | number
+  options?: SelectOption[]
+  disabled?: boolean
+  onChange?: (event: { target: { value: string } }) => void
+}
 
 function renderWith(props: RenderProps): void {
   act(() => {
@@ -110,6 +116,25 @@ describe('select 自绘弹层（issue 041）', () => {
     renderWith({ value: 'c' })
 
     expect(trigger().textContent).toContain('Gamma')
+  })
+
+  it('number 选项与 number 受控值：按字符串语义匹配，event.target.value 恒为 string（原生 DOM 语义）', () => {
+    const numericOptions: SelectOption[] = [
+      { value: 1, label: '现金' },
+      { value: 2, label: '花呗' },
+      { value: 3, label: '白条' },
+    ]
+    let received: string | null = null
+    renderSelect({ options: numericOptions, value: 2, onChange: (event) => { received = event.target.value } })
+    // number 受控值 2 匹配到选项「花呗」（不因 === 类型不同而失配）
+    expect(trigger().textContent).toContain('花呗')
+
+    open()
+    expect(options()[1]!.getAttribute('aria-selected')).toBe('true')
+    act(() => { options()[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+    // onChange 出参恒为 string（消费端 Number(event.target.value) 与原生一致）
+    expect(received).toBe('3')
+    expect(typeof received).toBe('string')
   })
 
   it('键盘走查：ArrowDown 跳过 disabled，环绕回卷，Home / End 首尾', () => {

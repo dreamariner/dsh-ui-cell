@@ -10,8 +10,11 @@
 // （preventDefault 让 modal-layer 的 Escape 让路，弹层在 Modal 内只关自己）。
 //
 // 兼容性：onChange 保持原生事件形状（event.target.value），消费端 drop-in 无需改写；
-// options 新增 disabled 字段（原生 option 的 disabled 同义）。ref 指向触发按钮，
-// focus() 等焦点操作可用；原生 select 的 .value 读取不再有意义。
+// value / options[].value / defaultValue 与原生 select 一致接受 number（内部按
+// DOM 语义归一为 string 匹配，event.target.value 恒为 string，2026-11-30 补，
+// ledger 迁移实证 number 选项是常态）；options 新增 disabled 字段（原生 option 的
+// disabled 同义）。ref 指向触发按钮，focus() 等焦点操作可用；原生 select 的
+// .value 读取不再有意义。
 // 锚定 / 外点关闭 / composition / 焦点归还复用本仓的官方行为模块。
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { Select } from './select.tsx'
@@ -33,13 +36,15 @@ import { IconChevronDownOutlineRegular } from './icons.tsx'
 
 /** One option of a {@link Select}. */
 export interface SelectOption {
-  value: string
+  /** 与原生 option 一致接受 number（DOM 语义：取值时恒为 string，见 {@link SelectChangeEvent}）。 */
+  value: string | number
   label: string
   /** 该项拒绝选中（原生 option 的 disabled 同义）：键盘走查跳过、点击无效。 */
   disabled?: boolean
 }
 
-/** 兼容原生 onChange 的事件形状：消费端读 event.target.value，代码不用改。 */
+/** 兼容原生 onChange 的事件形状：消费端读 event.target.value，代码不用改。
+ *  target.value 恒为 string（DOM 语义），消费端要数字自己 Number()。 */
 export interface SelectChangeEvent {
   target: { value: string }
 }
@@ -48,8 +53,9 @@ export type SelectProps = {
   /** 选项列表；空列表时触发器不可展开，value 为空串是合法选项值。 */
   options: readonly SelectOption[]
   className?: string | undefined
-  value?: string | undefined
-  defaultValue?: string | undefined
+  /** 与原生 select 一致接受 number（按字符串语义匹配，String(value) 后比对）。 */
+  value?: string | number | undefined
+  defaultValue?: string | number | undefined
   onChange?: ((event: SelectChangeEvent) => void) | undefined
   disabled?: boolean | undefined
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onChange' | 'value' | 'defaultValue' | 'disabled' | 'type'>
@@ -96,8 +102,9 @@ function walkEnabled(options: readonly SelectOption[], from: number, key: WalkKe
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({
   options, className, value: valueProp, defaultValue = '', onChange, disabled = false, ...rest
 }, ref) {
-  const [uncontrolled, setUncontrolled] = useState(defaultValue)
-  const value = valueProp ?? uncontrolled
+  const [uncontrolled, setUncontrolled] = useState(() => String(defaultValue))
+  // 受控值统一转 string 再比对（原生 select 的 DOM 语义：value 恒按字符串匹配）
+  const value = valueProp === undefined ? uncontrolled : String(valueProp)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const rootRef = useRef<HTMLSpanElement>(null)
@@ -108,7 +115,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   const compositionRef = useRef<ReturnType<typeof observeComposition> | null>(null)
   const listId = useId()
 
-  const selected = options.find(option => option.value === value)
+  const selected = options.find(option => String(option.value) === value)
   const position = useAnchoredPosition({ open, anchorRef: rootRef, panelRef, side: 'bottom', align: 'start', gap: 4, margin: 8, minWidthFromAnchor: true })
   // 外点关闭只认 pointerdown：滚轮滚动不收起，弹层由锚定钩子实时跟随
   // （2026-11-29 决策：非模态 + 跟随重锚，与 combobox / popover 家族一致，见 issue 041）。
@@ -137,7 +144,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
 
   const openPopup = (): void => {
     if (disabled || options.length === 0) return
-    const selectedIndex = options.findIndex(option => option.value === value && option.disabled !== true)
+    const selectedIndex = options.findIndex(option => String(option.value) === value && option.disabled !== true)
     const initial = selectedIndex >= 0 ? selectedIndex : options.findIndex(option => option.disabled !== true)
     setActive(initial)
     setOpen(true)
@@ -145,8 +152,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
 
   const commit = (option: SelectOption): void => {
     if (option.disabled === true) return
-    setUncontrolled(option.value)
-    onChange?.({ target: { value: option.value } })
+    setUncontrolled(String(option.value))
+    // DOM 语义：原生 select 的 event.target.value 恒为 string，数字选项也按字符串出
+    onChange?.({ target: { value: String(option.value) } })
     setOpen(false)
     // 点击路径焦点会落在条目按钮（Chromium）上，弹层一收焦点就悬空；归还触发器。
     const trigger = triggerRef.current
@@ -223,7 +231,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
               type="button"
               role="option"
               id={`${listId}-${index}`}
-              aria-selected={option.value === value}
+              aria-selected={String(option.value) === value}
               aria-disabled={option.disabled === true || undefined}
               data-active={index === active || undefined}
               className={css.option}
