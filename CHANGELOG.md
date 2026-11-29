@@ -2,6 +2,18 @@
 
 本文件记**发出去的版本**。开发中的变更看 `docs/issues/`（每条一个 issue，收尾即归档）。
 
+## 未发布
+
+### 修复（消费端重新 `add --force` 才能吃到）
+
+- **select 弹层在 Windows 深色主题下仍白底（issue 040，修正 039 的根因判断）**：
+  039 认为弹层只认 `color-scheme`，实测不成立。Windows / Linux 上展开列表是页面外的
+  系统控件，底色取自 select 元素自身的 `background`，条目文字取自 `option` 的 `color`；
+  select 此前是 `background: transparent`（底色画在 `.wrap` 上），弹层就回落到白。
+  现在 `.select` 给不透明 `--dsw-alias-bg-layer-1`、`.select option` 显式给
+  background / color，`.wrap` 加 `overflow: hidden` 裁圆角；`color-scheme` 声明保留，
+  UA 控件与滚动条仍需要。**要重新 add 的条目**：select。
+
 ## 0.6.1 — 2026-11-20
 
 ### 修复（消费端重新 `add --force` 才能吃到）

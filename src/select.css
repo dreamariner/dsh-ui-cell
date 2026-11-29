@@ -5,6 +5,8 @@
   align-items: center;
   box-sizing: border-box;
   height: 32px;
+  /* 裁掉 select 的直角：它现在带不透明底色（见下），四角要跟包裹层的圆角走。 */
+  overflow: hidden;
   border: 0.5px solid var(--dsw-alias-border-l4);
   border-radius: var(--dsw-radius-md);
   background: var(--dsw-alias-bg-layer-1);
@@ -25,7 +27,11 @@
   padding: 0 28px 0 var(--dsh-space-8);
   border: none;
   outline: none;
-  background: transparent;
+  /* 必须不透明：Windows / Linux 上展开的选项列表是页面外的系统控件，
+     它的底色取自 select 自身的 background（option 没写颜色时取它，
+     再没有就回落到白）。这里写 transparent 会让弹层白底，且 color-scheme
+     救不回来（issue 039 的第一版修法就错在这，见 issue 040）。 */
+  background: var(--dsw-alias-bg-layer-1);
   font-size: 14px;
   line-height: 22px;
   color: var(--dsw-alias-label-primary);
@@ -37,11 +43,16 @@
   opacity: 0.4;
 }
 
-/* 展开后的选项列表由 Chromium 自绘，页面 CSS 够不到它，配色只认 select 元素的
-   used color-scheme：不声明时按 light 处理，Windows 深色主题下弹层白底
-   （macOS 的弹层是系统 NSMenu、跟随系统外观，所以此前只在 Windows 显形）。
-   显式声明：亮色 light，深色挂宿主主题属性 body[data-ds-dark-theme]，
-   让弹层与面板配色同源（issue 039）。 */
+/* 展开后的选项列表由 Chromium 自绘（Windows / Linux 上是页面外的系统控件），
+   页面 CSS 够不到容器，但能通过 option 的 background / color 影响条目配色。
+   底色已在 .select 上给足；这里显式给条目上色，避免出现「白底上浅色字」。 */
+.select option {
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+}
+
+/* color-scheme 只管到滚动条、原生控件这类 UA 部分，弹层容器不认它；
+   保留声明是为了让 UA 控件与主题同源（issue 039 / 040）。 */
 .select {
   color-scheme: light;
 }
