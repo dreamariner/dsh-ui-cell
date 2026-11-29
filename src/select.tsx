@@ -110,6 +110,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
 
   const selected = options.find(option => option.value === value)
   const position = useAnchoredPosition({ open, anchorRef: rootRef, panelRef, side: 'bottom', align: 'start', gap: 4, margin: 8, minWidthFromAnchor: true })
+  // 外点关闭只认 pointerdown：滚轮滚动不收起，弹层由锚定钩子实时跟随
+  // （2026-11-29 决策：非模态 + 跟随重锚，与 combobox / popover 家族一致，见 issue 041）。
   useDismissOnOutsidePointer(rootRef, open, setOpen, panelRef)
 
   // IME composition 守卫：合成期间的 keydown（keyCode 229）不参与走查与 typeahead。

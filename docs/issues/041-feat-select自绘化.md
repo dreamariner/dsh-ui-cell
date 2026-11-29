@@ -117,3 +117,7 @@ a11y 与键盘改手工后由 combobox 已验证的模式承接。自绘化的�
   37px 不铺满（旧 native select 有这条）；已修复并复验（340px 铺满、shrink-to-fit 场景
   93px 无回归），jsdom 无布局测不出这类问题，护栏也拦不住布局缺口，记入 CHANGELOG。
   Windows 真机与 dsh-notify 消费端复制回归仍待办
+- 2026-11-29  lin  行为裁定：打开时滚轮滚动**不收起**，弹层由锚定钩子实时跟随（文档站实测
+  逐像素跟随、触发器临出视口时钳在视口内）。这是有意决策不是疏漏：外点关闭只认 pointerdown，
+  非模态 + 跟随重锚与 combobox / popover 家族同一派（同一枚 useAnchoredPosition）；
+  Radix 的模态滚锁派对桌面小面板场景过度。已加测试钉住（tests/select.spec.tsx）

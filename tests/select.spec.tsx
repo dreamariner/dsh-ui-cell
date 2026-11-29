@@ -171,6 +171,14 @@ describe('select 自绘弹层（issue 041）', () => {
     expect(listbox()).not.toBeNull()
   })
 
+  it('打开时页面滚动不收起（决策 2026-11-29：非模态 + 跟随重锚，与 combobox / popover 家族一致）', () => {
+    renderSelect({ defaultValue: 'a' })
+    open()
+    act(() => { window.dispatchEvent(new Event('scroll')) })
+    expect(listbox()).not.toBeNull()
+    expect(trigger().getAttribute('aria-expanded')).toBe('true')
+  })
+
   it('disabled 选项：点击不提交、弹层不收', () => {
     renderSelect({ defaultValue: 'a' })
     open()
