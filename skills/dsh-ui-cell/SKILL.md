@@ -1,7 +1,7 @@
 ---
 name: dsh-ui-cell
 description: DSH 插件接入 dsh-ui-cell 组件的操作手册（shadcn 式复制分发：add 复制源码进插件、类名 duc- 前缀、样式转 TS 运行时注入、npm 依赖交接）。触发场景：给 DSH 插件新增或修改 client 面板、控件、内容块；被要求使用 dsh-ui-cell 组件；执行 add 后做接线（样式注入、依赖安装、raw 样式拼接、foundation 基础层必须第一个注入）；add 产物编译报错的排查；组件升级后重新复制；原子件（atom）与内容块（content）的选型；写组件样式时的间距、圆角与动效取值；核对宿主 DSH 版本是否满足本包基线。当任务提到 DSH 插件 UI、panel-css、duc- 类名或前缀冲突、间距、圆角、动效、--dsh-space-*、宿主 DSH 版本、组件升级时也应触发。
-version: 1.7.0
+version: 1.8.0
 author: Jianan
 ---
 
@@ -54,7 +54,7 @@ npx dsh-ui-cell add button input --prefix <pfx> --to <插件根目录>
 3. 组件 import：`import { Button } from '<插件根>/src/client/ui/button.tsx'`
    （**先查用法**：本包 `references/components.md` 是逐组件的用法速查 —— 一句话说明 +
    最小可用片段 + 可接的 props 字段名 + 依赖；完整 API 与行为保真看复制进插件的源码头部注释）
-4. 样式注入（panel-css 模式）：每个组件生成 `<name>-css.ts`，导出 `styles`（样式文本）与 `css`（类名表）；把用到的 `styles` 拼进插件已有的 `<style>` 注入器，**`foundation-css.ts` 排第一**
+4. 样式注入（panel-css 模式）：每个组件生成 `<name>-css.ts`，导出 `styles`（样式文本）与 `css`（类名表）；**推荐 `injectCellStyles(document, […])` 分块注入**（基础层随 add 自动带上，相同文本块跨插件只落地一份，返回配对的 dispose），`foundation-css.ts` 排第一；已有注入器的插件传 `mount` 回调拼进去，去重照样生效
 5. baseline 三件套：`react` / `react-dom` / `clsx` 是所有组件的共同前提，**不会**出现在缺失提示里，消费端必须自带
 6. 验证：在插件根跑 `tsc --noEmit`，add 产物必须能独立编译（React 18 与 19 的类型都已验证）
 
@@ -107,13 +107,14 @@ markdown-viewport-highlighting）。
 - 重新 add 前先把插件里对复制件的本地修改整理成清单（或打 diff），覆盖后按清单重放
 - **换新版本包前先看宿主要求**：`registry.json` 的 `minHostDsh` 是宿主下限，
   `dshVersion` 是组件源基线（后者比前者新是正常的）。宿主升不上去就别急着换
-- **0.6.0（DSH rc.5 基线）相对 0.5.0 变了这些件**，要吃到得 `add --force` 重新复制：
-  `menu`（含新拆出的 menu-row / submenu-panel / use-menu-submenu / menu-submenu-position）、
-  `code-block`（新增 diff 围栏逐行渲染）、`icon`、`json-tree`（配色改用 alias token）、
-  `modal`（新增 `tone="warning"`）、`checkbox`（新增 `modalAutofocus`）、
-  `risk-confirmation`、`quote-preview`（新增 `summary` 形态）、
-  `animated-rows`、`context-menu`、`anchored-position`、`tooltip`、`toast`、`button`。
-  不换也不坏，只是吃不到新能力（旧件仍在插件里）。
+- **0.7.0 相对 0.6.x 变了这些**，要吃到得 `add --force` 重新复制：
+  `select`（自绘化：弹层 portal 到 body，Windows / Linux 深色弹层问题从根上消失；
+  options 新增 `disabled`；onChange 保持原生事件形状，drop-in 无需改写）、
+  `config-field`（选择框分支组合新 Select）、`tag`（新增 `color` prop 自定义 accent）、
+  `chart`（柱组与刻度标签居中对齐修复）。另外 0.7.0 起 **add 会落 manifest**
+  （`<ui 目录>/.dsh-ui-cell.json`：前缀 / 版本 / 组件清单；后续 add 自动校验前缀
+  一致性并报告版本漂移），基础层新增 `style-injector`（任意重 add 自动带上，
+  见 ② 第 4 步）。不换也不坏，只是吃不到新能力（旧件仍在插件里）。
 
 ## ⑥ 写自有组件时的间距与动效
 
