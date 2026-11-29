@@ -24,6 +24,12 @@
   文档站实测验收补回一处：触发器 `width: 100%` 铺满包裹层（消费端撑宽包裹层时
   跟着铺满，对齐旧 native select 行为；shrink-to-fit 场景二者同宽，无视觉变化）。
   **要重新 add 的条目**：select / config-field。
+- **Tag 支持自定义 accent 配色（issue 043）**：新增可选 `color` prop，传任意 CSS
+  颜色值即覆盖 tone 配色，走状态色调同款 tint 公式（文字 = accent 本色、底色 = 10%
+  同色薄染），无需第二色、亮暗主题共用；现役 8 个 tone 零破坏。选亮度中等的色，
+  暗色下避免过暗色值。这是「保真件 + 本仓侧能力叠加」的第一个样板，已登记偏离，
+  后续 DSH 升级的跟进说明见 `docs/wiki/05-DSH升级SOP.md`「四之一」。
+  **要重新 add 的条目**：tag。
 
 ### 修复（消费端重新 `add --force` 才能吃到）
 

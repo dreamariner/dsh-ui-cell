@@ -46,13 +46,13 @@
       "name": "tag",
       "type": "registry:ui",
       "status": "ready",
-      "description": "只读胶囊标签：八色调（outline/solid/neutral/quiet/success/info/warning/danger），data-tone 变体机制",
+      "description": "只读胶囊标签：八色调（outline/solid/neutral/quiet/success/info/warning/danger），data-tone 变体机制；color prop 自定义 accent（043）",
       "files": [
         "tag.tsx",
         "tag.css"
       ],
       "dependencies": [],
-      "upstream": "packages/client/ui-primitives/src/Tag.tsx"
+      "upstream": "packages/client/ui-primitives/src/Tag.tsx（本仓侧改动见 docs/issues/043：color prop 自定义 accent，inline 设 --dsh-tag-accent + data-custom，CSS 走状态色调同款 tint 公式；升级跟进见 docs/wiki/05-DSH升级SOP.md「四之一」）"
     },
     {
       "name": "segmented-control",

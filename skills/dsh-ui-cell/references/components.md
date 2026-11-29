@@ -57,16 +57,17 @@ props：`className`
 
 ### Tag
 
-只读胶囊标签：八色调（outline/solid/neutral/quiet/success/info/warning/danger），data-tone 变体机制
+只读胶囊标签：八色调（outline/solid/neutral/quiet/success/info/warning/danger），data-tone 变体机制；color prop 自定义 accent（043）
 
 ```tsx
 import { Tag } from '../ui/tag.tsx'
 
 <Tag tone="success">已完成</Tag>
 <Tag tone="danger">失败</Tag>
+<Tag color="#7c3aed">自定义 accent</Tag>
 ```
 
-props：`tone` / `className` / `children`
+props：`tone` / `color` / `className` / `children`
 
 ### Pill
 

@@ -213,6 +213,13 @@ describe('token 存在性（拼错 = 样式静默失效）', () => {
     expect(tsx).toContain("'--dsh-segment-index'")
   })
 
+  it('组件自有变量（--dsh-tag-accent）在源码里真的被设置（Tag color prop，043）', () => {
+    // 同上口径：tag.css 的 tint 规则消费 var(--dsh-tag-accent)，
+    // 该变量只能由 tag.tsx 的 inline style 提供（color prop），漏设 = 静默失效。
+    const tsx = readFileSync(join(src, 'tag.tsx'), 'utf8')
+    expect(tsx).toContain("'--dsh-tag-accent'")
+  })
+
   it('官方清单本身非空且覆盖 alias 层（清单空了校验就形同虚设）', () => {
     expect(tokenInventory.tokens.alias.length).toBeGreaterThan(50)
     expect(KNOWN_TOKENS.size).toBeGreaterThan(80)

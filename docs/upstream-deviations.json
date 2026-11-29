@@ -21,6 +21,11 @@
       "reason": "上游依赖 workspace 包 @deepseek-ai/dsh-util-workspace-path，本仓内联为 path-parts.ts（第三方插件不依赖 DSH workspace 包）。"
     },
     {
+      "entry": "tag",
+      "kind": "本仓侧功能改动",
+      "reason": "color prop 自定义 accent 色（043）：inline 设 --dsh-tag-accent + data-custom 标记，CSS 走状态色调同款 tint 公式；上游 Tag 只有固定 tone 枚举。升级跟进说明见 docs/wiki/05-DSH升级SOP.md「四之一」。"
+    },
+    {
       "entry": "config-field",
       "kind": "保真偏离",
       "reason": "控件字号归主题档位、按钮去 UA padding（docs/issues/014）；041 起 select 分支组合本仓自有 Select（自绘弹层），原生 select 的展开列表是页面外系统控件、样式无通道（docs/issues/040）。"

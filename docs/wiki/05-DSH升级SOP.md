@@ -272,6 +272,27 @@ npx dsh-ui-cell add button input modal --to my-plugin               # add 能跑
 | 改名 / 移目录 | `highlight.ts` → `code-highlighting.ts` | 更新工具的别名表与 registry 字段 |
 | 引入新重依赖 | 内容块层的新 npm 依赖 | 走依赖分层纪律（issue 005），别偷偷进原子层 |
 
+### 四之一、特记：叠加了本仓侧能力的保真件（Tag 的 color prop，043）
+
+`tag` 是官方保真复制件，但叠加了一层本仓侧能力：`color` prop 自定义 accent 色
+（inline 设 `--dsh-tag-accent` + `data-custom` 标记，CSS 走状态色调同款 tint 公式），
+已登记偏离。这是「保真件 + 本仓侧能力叠加」的第一个样板，后续升级遇到上游
+`Tag.tsx` 有 diff 时按下面四步走：
+
+1. **逐块分流**：上游改动是 tone 枚举增删 / tint 比例调整 / 几何字号 → 正常跟
+   （补 `data-tone` 规则、同步 `TagTone` 枚举与 demo 说明）；上游改的块与 color 层
+   无交集 → 直接跟，本仓层不动
+2. **本仓侧差异当补丁层重放**：color prop / `data-custom` 标记 / `--dsh-tag-accent`
+   inline 设置 / `.tag[data-custom]` tint 规则这四处，re-diff 后必须原样保留，
+   别被上游内容冲掉（「别整包覆盖」红线在这里最容易被踩）
+3. **上游若也出了自定义色能力**：偏离登记会失配逼你重新审视——评估跟随上游 API
+   （本仓 `color` prop 做适配层或标记废弃过渡），**别让两套自定义机制并存**
+4. **护栏自证**：升级重 diff 后两条应当绿，绿了才说明补丁层完好——
+   token 存在性（`--dsh-tag-accent` 由 tag.tsx inline 设置即豁免）与
+   registry.spec 的「组件自有变量真的被设置」专检（segment 与 tag 各一条）
+
+以后再有保真件叠加本仓侧能力，照这个样板登记 + 在本节追加一段。
+
 ## 五、别做的事
 
 - ❌ 整包覆盖 `src/`（会冲掉本仓已登记的偏离）

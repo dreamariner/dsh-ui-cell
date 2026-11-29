@@ -81,7 +81,8 @@ function TagSection() {
     <Demo id="tag" title="Tag" code={`import { Tag } from '../ui/tag.tsx'
 
 <Tag tone="success">已完成</Tag>
-<Tag tone="danger">失败</Tag>`}>
+<Tag tone="danger">失败</Tag>
+<Tag color="#7c3aed">自定义 accent</Tag>`}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--dsh-space-16)' }}>
         {TONES.map((tone) => (
           <div key={tone} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--dsh-space-4)' }}>
@@ -90,11 +91,18 @@ function TagSection() {
           </div>
         ))}
       </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--dsh-space-16)', marginTop: 'var(--dsh-space-12)' }}>
+        <Tag color="#7c3aed">紫色 accent</Tag>
+        <Tag color="#0891b2">青色 accent</Tag>
+        <Tag color="#e11d48">玫红 accent</Tag>
+      </div>
       <p style={{ margin: 'var(--dsh-space-12) 0 0', fontSize: 12, lineHeight: 1.8, color: 'var(--dsw-alias-label-tertiary)' }}>
         neutral 与 quiet 是两个「安静档」，天生就长得像：neutral 有一层极浅的灰底
         （亮色 rgb(245,246,247)，压在白面板上只差 4% 亮度），quiet 完全没有底色，
         两者只差「字色深一档」。暗色主题里差距更小：平台灰底与面板色 rgb(53,54,56) 同色，
         底色直接看不见，只剩字色差。其余六色都是状态色（10~12% 同色底 + 同色字），一眼可辨。
+        color prop 走同一 tint 公式（文字本色 + 10% 薄染），任意 CSS 颜色都成立、
+        亮暗主题共用；选亮度中等的色，暗色下避免过暗色值。
       </p>
     </Demo>
   )

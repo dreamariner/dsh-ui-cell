@@ -55,3 +55,13 @@
   background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent);
   color: var(--dsw-alias-state-error-primary);
 }
+
+/* 自定义 accent（color prop，043）：走状态色调同款 tint 公式，文字就是 accent 本色、
+ * 底色 10% 同色薄染，任意色都成立（无需为自定义色配第二色），亮暗主题共用。
+ * 放在 tone 规则之后：同特异性按源序覆盖任何 tone 的配色；外观对齐状态色调（去边框）。
+ * --dsh-tag-accent 由 tag.tsx inline 设置（组件自有变量，红线 1 白名单例外）。 */
+.tag[data-custom] {
+  border: none;
+  background: color-mix(in srgb, var(--dsh-tag-accent) 10%, transparent);
+  color: var(--dsh-tag-accent);
+}
