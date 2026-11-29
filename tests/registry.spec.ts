@@ -1004,9 +1004,13 @@ describe('间距与动效规范（issue 012）', () => {
   it('基础层被 add 每次都带上（漏注入 = var(--dsh-space-*) 解析失败 = 静默掉样式）', () => {
     const base = registry.items.filter(i => i.role === 'base' && i.status === 'ready')
     expect(base.length, 'registry 里没有基础层条目').toBeGreaterThan(0)
+    const closed = resolveDependencies(['button'], registry)
+    const baseNames = base.map(i => i.name)
+    expect(
+      closed.slice(0, baseNames.length),
+      '基础层必须排在闭包最前（样式注入顺序：被复用者先注入）',
+    ).toEqual(baseNames)
     for (const item of base) {
-      const closed = resolveDependencies(['button'], registry)
-      expect(closed[0], '基础层必须排在闭包第一位（样式注入顺序：被复用者先注入）').toBe(item.name)
       const dir = mkdtempSync(join(tmpdir(), 'uicell-base-'))
       try {
         addComponents(['button'], { to: dir })

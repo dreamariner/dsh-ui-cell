@@ -19,6 +19,18 @@
       "upstream": null
     },
     {
+      "name": "style-injector",
+      "type": "registry:base",
+      "status": "ready",
+      "role": "base",
+      "description": "分块去重注入助手（044）：同文只落地一份，foundation / rawStyles 等规范面跨插件去重；Symbol.for 挂 document 分桶，零依赖，卸载不回收（规范面惰性无害）",
+      "files": [
+        "inject-cell-styles.ts"
+      ],
+      "dependencies": [],
+      "upstream": null
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "status": "ready",

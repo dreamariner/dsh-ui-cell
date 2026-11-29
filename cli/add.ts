@@ -472,7 +472,8 @@ export function addComponents(
     notes.push(`依赖闭包自动带上：${auto.join(', ')}（被请求组件的导入需要它们）`)
   }
   if (baseItems.length > 0) {
-    notes.push(`基础层自动带上：${baseItems.join(', ')}（间距刻度 --dsh-space-*；组件样式里的 var(--dsh-space-*) 靠它解析，漏注入会静默掉样式。样式注入时必须排第一位，add 给的顺序里它就在最前）`)
+    notes.push(`基础层自动带上：${baseItems.join(', ')}（foundation = 间距刻度 --dsh-space-*，组件样式里的 var(--dsh-space-*) 靠它解析，漏注入会静默掉样式；style-injector = 分块去重注入助手。样式注入时基础层排最前，add 给的顺序里它们就在最前）`)
+    notes.push(`注入推荐走 injectCellStyles（044）：injectCellStyles(document, [foundationCss.styles, buttonCss.styles, …])，相同文本块（基础层 / rawStyles）跨插件只落地一份；panel-css 模式传 mount 回调拼进自己的注入器。foundation 与 rawStyles 是统一规范面，副本不许改，要调整在自己插件子树内覆盖同名变量。`)
   }
   // 宿主版本下限：装得上不等于显示得对 —— 宿主太老时 token 解析失败 = 声明被静默丢弃
   const minHost = registry.minHostDsh

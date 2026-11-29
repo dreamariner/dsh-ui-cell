@@ -1053,4 +1053,4 @@ import { DetailDocument } from '../ui/detail-document.tsx'
 ---
 
 没有 demo 的条目（用法请直接读源码）：
-`foundation` / `animated-rows` / `user-message-bubble` / `focus` / `use-prefers-reduced-motion` / `keyboard-composition` / `modal-layer` / `pointer-grace` / `overlay-top-margin` / `anchored-position` / `dismiss-on-outside-pointer` / `command` / `carousel` / `sidebar-nav` / `chart` / `clipboard` / `clipboard-copy` / `code-highlighting` / `head-tail-cap` / `web-block`
+`foundation` / `style-injector` / `animated-rows` / `user-message-bubble` / `focus` / `use-prefers-reduced-motion` / `keyboard-composition` / `modal-layer` / `pointer-grace` / `overlay-top-margin` / `anchored-position` / `dismiss-on-outside-pointer` / `command` / `carousel` / `sidebar-nav` / `chart` / `clipboard` / `clipboard-copy` / `code-highlighting` / `head-tail-cap` / `web-block`

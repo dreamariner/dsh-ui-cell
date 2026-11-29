@@ -30,6 +30,17 @@
   暗色下避免过暗色值。这是「保真件 + 本仓侧能力叠加」的第一个样板，已登记偏离，
   后续 DSH 升级的跟进说明见 `docs/wiki/05-DSH升级SOP.md`「四之一」。
   **要重新 add 的条目**：tag。
+- **分块去重注入：规范面跨插件只落地一份（issue 044）**：新增基础层条目
+  `style-injector`（`injectCellStyles`，零依赖，随任何 add 自动带上）——样式文本按
+  块做「内容哈希 + 全文比对」去重，同一 document 里相同文本只落地一份。多插件同页
+  时，foundation / katex / shiki 这类**统一规范面**（各插件手里的文本逐字节相同）
+  不再重复注入，组件前缀块文本天然不同、不受影响；注册表经 `Symbol.for` 挂在
+  document 上（跨模块副本共享、按 frame 分桶），缺省向 head 落独立的
+  `<style data-dsh-ui-cell>`，panel-css 模式传 `mount` 回调拼进自己的注入器。
+  **配套纪律：foundation 与 rawStyles 是统一规范面，消费端不得修改副本**（改副本 =
+  辐射其它插件），要调整在自己插件子树内覆盖同名变量（portal 弹层取规范值）。
+  **要重新 add 的条目**：任意（基础层新增 style-injector，重 add 后闭包自动带上）；
+  注入示例见 `docs/wiki/01-新手教程.md` 第 2 步。
 
 ### 修复（消费端重新 `add --force` 才能吃到）
 
