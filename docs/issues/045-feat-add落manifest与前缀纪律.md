@@ -2,7 +2,7 @@
 id: 045
 type: feat
 title: add 落 manifest（前缀 / 版本 / 组件清单）+ 前缀一致性校验 + 前缀唯一性纪律
-status: open
+status: done
 priority: P2
 labels: [分发, 消费端, 护栏]
 created: 2026-11-29
@@ -82,14 +82,25 @@ dsh-ui-cell（差异点：shadcn 一应用一文档，不存在多插件共页�
 
 ## 验收标准
 
-- [ ] add 落 manifest，字段完整、跨轮累积正确
-- [ ] 二次 add 前缀不一致 → 硬错误，错误信息含已登记前缀
-- [ ] 存量组件版本 < 当前包版本 → note 给出应 `--force` 的清单
-- [ ] 默认前缀 `duc-` 时 note 出唯一性提醒
-- [ ] 前缀唯一性纪律落 AGENTS 红线二 / 新手教程 / skill
-- [ ] `pnpm test` / `pnpm typecheck` 绿
+- [x] add 落 manifest，字段完整、跨轮累积正确
+- [x] 二次 add 前缀不一致 → 硬错误，错误信息含已登记前缀
+- [x] 存量组件版本 < 当前包版本 → note 给出应 `--force` 的清单
+- [x] 默认前缀 `duc-` 时 note 出唯一性提醒
+- [x] 前缀唯一性纪律落 AGENTS 红线二 / 新手教程 / skill
+- [x] `pnpm test` / `pnpm typecheck` 绿
 
 ## 进度日志
 
 - 2026-11-29  lin  建档：消费面盘点（四家注入器漂移、前缀无记录、版本漂移在野）
   → 对照 shadcn components.json 先例定方案，待开工
+- 2026-11-29  lin  实现落地：cli/add.ts 落 manifest（读 / 合并 / 写回，前缀不一致
+  硬报错、漂移 note 点名 `--force`、默认前缀提醒、基础层不单列）；6 条契约测试
+  （tests/add-manifest.spec.ts）钉住首装字段 / 跨轮累积 / 硬报错 / 漂移刷新 /
+  唯一性提醒 / 同前缀重 add。纪律落档三处：AGENTS 红线二「前缀唯一性与登记」段、
+  新手教程第 1 步（mp- 示例 + manifest 说明）、skill 第 1 步命令块 + 高频坑表
+  新增同前缀互染一行。全量 `pnpm test` + `pnpm typecheck` 绿
+- 2026-11-29  lin  踩坑记录：cli/add.ts 里 `import.meta.url` 过 fileURLToPath 在
+  vitest 的部分 spec 入口下抛 "The URL must be of scheme file"（值本身是合法
+  file:// URL，机制未完全查明）；改用 `import.meta.dirname`（Node 20.11+）后稳，
+  已留注释。spec 侧同理不直接 import package.json，走 fs 读（与 add.ts 的
+  cellVersion 同一来源）

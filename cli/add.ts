@@ -116,8 +116,26 @@ export interface AddResult {
   missingDeps: Record<string, string>
 }
 
-/** 本仓根目录（cli/ 的上一级）。 */
-export const cellRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
+/**
+ * 本仓根目录（cli/ 的上一级）。用 import.meta.dirname 而不是 fileURLToPath(new URL(.., import.meta.url))：
+ * 后者在 vitest+jsdom 的部分入口组合下会抛「URL must be of scheme file」（import.meta.url 明明正确，
+ * issue 045 实测，疑似 vitest 模块转换层的 realm 问题）；dirname 在 vitest 与 Node 20.11+ 都原生可用，
+ * 更老的 Node 走 URL 回退（真实 node 环境下那条路没有这个坑）。
+ */
+export const cellRoot = resolve(import.meta.dirname ?? fileURLToPath(new URL('..', import.meta.url)), '..')
+
+/**
+ * 本包版本（消费端 manifest 登记用）。走 fs 读而不是静态 json import：
+ * 后者在部分 vitest 导入顺序下会破坏本模块的加载（import.meta 解析错乱，045 实测）。
+ * 读不到时回落 0.0.0，仅影响漂移提示的准确性，不影响落盘。
+ */
+function cellVersion(): string {
+  try {
+    return (JSON.parse(readFileSync(join(cellRoot, 'package.json'), 'utf8')) as { version: string }).version
+  } catch {
+    return '0.0.0'
+  }
+}
 
 export function loadRegistry(root = cellRoot): Registry {
   return JSON.parse(readFileSync(join(root, 'registry.json'), 'utf8')) as Registry
@@ -135,6 +153,45 @@ export function srcDir(root = cellRoot): string {
  */
 export function finalClassName(componentName: string, name: string, prefix: string): string {
   return name === componentName ? `${prefix}${name}` : `${prefix}${componentName}-${name}`
+}
+
+// ── 消费端 manifest（issue 045）：add 的登记文件，后续 add 据此校验前缀一致性、报告版本漂移 ──
+
+/** manifest 文件名（ui 目录下的隐藏点文件：不进组件命名空间，不会被误 import / 误打包）。 */
+const MANIFEST_NAME = '.dsh-ui-cell.json'
+
+interface CellManifest {
+  /** 本包当前版本（最后一次 add 时的 dsh-ui-cell 版本）。 */
+  dshUiCellVersion: string
+  /** 消费端登记的类名前缀（同一插件必须永远同一个）。 */
+  prefix: string
+  /** 条目 → 安装时的包版本（跨轮 add 累积合并；基础层随包版本，不单列）。 */
+  components: Record<string, string>
+  /** 最近一次 add 的本地日期。 */
+  updatedAt: string
+}
+
+function readManifest(path: string): CellManifest | null {
+  if (!existsSync(path)) return null
+  const parsed = JSON.parse(readFileSync(path, 'utf8')) as Partial<CellManifest>
+  if (typeof parsed.prefix !== 'string' || typeof parsed.components !== 'object' || parsed.components === null) {
+    throw new Error(`manifest 损坏（${path}）：缺少 prefix / components 字段。删除该文件可重建登记，但旧前缀要靠你自己记得（产物类名已按它烘焙）。`)
+  }
+  return parsed as CellManifest
+}
+
+/** 版本比较（-rc.x 视为对应正式版的先行版）：a < b 返回 true。 */
+function versionLess(a: string, b: string): boolean {
+  const seg = (v: string): number[] => v.replace('-rc.', '.0.').split('.').map(n => Number.parseInt(n, 10) || 0)
+  const sa = seg(a)
+  const sb = seg(b)
+  const length = Math.max(sa.length, sb.length)
+  for (let i = 0; i < length; i += 1) {
+    const x = sa[i] ?? 0
+    const y = sb[i] ?? 0
+    if (x !== y) return x < y
+  }
+  return false
 }
 
 /**
@@ -455,6 +512,13 @@ export function addComponents(
   const registry = loadRegistry(root)
   const prefix = options.prefix ?? 'duc-'
   const targetUi = join(resolve(options.to), 'src', 'client', 'ui')
+  const currentVersion = cellVersion()
+  // manifest 前缀校验必须发生在任何文件写入之前（fail fast，见 readManifest / 045）
+  const manifestPath = join(targetUi, MANIFEST_NAME)
+  const existing = readManifest(manifestPath)
+  if (existing !== null && existing.prefix !== prefix) {
+    throw new Error(`前缀不一致：该插件已登记的前缀是「${existing.prefix}」，本轮传入「${prefix}」（manifest：${manifestPath}）。同一插件必须始终用同一前缀——产物类名已按旧前缀烘焙，插件里硬编码的引用也按它写；确要换前缀，删除 ui 目录全部产物后全量重 add。`)
+  }
   const added: string[] = []
   const skipped: string[] = []
   const notes: string[] = []
@@ -474,6 +538,18 @@ export function addComponents(
   if (baseItems.length > 0) {
     notes.push(`基础层自动带上：${baseItems.join(', ')}（foundation = 间距刻度 --dsh-space-*，组件样式里的 var(--dsh-space-*) 靠它解析，漏注入会静默掉样式；style-injector = 分块去重注入助手。样式注入时基础层排最前，add 给的顺序里它们就在最前）`)
     notes.push(`注入推荐走 injectCellStyles（044）：injectCellStyles(document, [foundationCss.styles, buttonCss.styles, …])，相同文本块（基础层 / rawStyles）跨插件只落地一份；返回值是配对的 dispose，插件卸载时调用（引用计数，计数归零才移除，插件加载/卸载互不影响）。panel-css 模式传 mount 回调拼进自己的注入器。foundation 与 rawStyles 是统一规范面，副本不许改，要调整在自己插件子树内覆盖同名变量。`)
+  }
+  if (existing !== null) {
+    // 版本漂移提示：存量组件是用旧版包装的，与当前包有差就点名，让消费端决定要不要 --force
+    const drifted = Object.entries(existing.components)
+      .filter(([name, version]) => !baseItems.includes(name) && versionLess(version, currentVersion))
+    if (drifted.length > 0) {
+      const detail = drifted.map(([name, version]) => `${name}（${version} → ${currentVersion}）`).join('、')
+      notes.push(`版本漂移：${detail}。这些件是用旧版包装的，建议 --force 重 add 吃新修复：dsh-ui-cell add --force ${drifted.map(([name]) => name).join(' ')} --to <目录> --prefix ${prefix}`)
+    }
+  }
+  if (prefix === 'duc-') {
+    notes.push(`前缀提醒：duc- 保留给示例与文档站。真实插件请用插件唯一短名（--prefix notify- 这类）——两个插件同前缀时，版本漂移或一方改过副本即跨插件互染（同特异性规则按注入顺序后者胜）。`)
   }
   // 宿主版本下限：装得上不等于显示得对 —— 宿主太老时 token 解析失败 = 声明被静默丢弃
   const minHost = registry.minHostDsh
@@ -556,6 +632,19 @@ export function addComponents(
     notes.push(handoff.wrote
       ? `已写入消费端 package.json 的 dependencies：${list}（记得跑一次安装）`
       : `消费端缺这些 npm 依赖（复制过去的是源码，裸 import 要能解析到包）：${list}；装：${installCommand(handoff.missing)}；或 add 时加 --with-deps 直接写进 package.json`)
+  }
+  // manifest 落盘：本轮交付的条目（含依赖闭包，不含基础层）记为当前包版本，跨轮累积合并
+  const manifest: CellManifest = existing ?? { dshUiCellVersion: currentVersion, prefix, components: {}, updatedAt: '' }
+  for (const name of expanded) {
+    if (!baseItems.includes(name)) manifest.components[name] = currentVersion
+  }
+  manifest.dshUiCellVersion = currentVersion
+  manifest.prefix = prefix
+  const today = new Date()
+  manifest.updatedAt = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+  if (existing === null) {
+    notes.push(`已创建 manifest ${MANIFEST_NAME}（前缀 / dsh-ui-cell 版本 / 组件清单）：后续 add 自动校验前缀一致性（不一致硬报错）、报告版本漂移（哪些件建议 --force）。`)
   }
   return { added, skipped, files: readdirSync(targetUi).sort(), notes, missingDeps: handoff.missing }
 }

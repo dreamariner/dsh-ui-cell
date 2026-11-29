@@ -1,7 +1,7 @@
 ---
 name: dsh-ui-cell
 description: DSH 插件接入 dsh-ui-cell 组件的操作手册（shadcn 式复制分发：add 复制源码进插件、类名 duc- 前缀、样式转 TS 运行时注入、npm 依赖交接）。触发场景：给 DSH 插件新增或修改 client 面板、控件、内容块；被要求使用 dsh-ui-cell 组件；执行 add 后做接线（样式注入、依赖安装、raw 样式拼接、foundation 基础层必须第一个注入）；add 产物编译报错的排查；组件升级后重新复制；原子件（atom）与内容块（content）的选型；写组件样式时的间距、圆角与动效取值；核对宿主 DSH 版本是否满足本包基线。当任务提到 DSH 插件 UI、panel-css、duc- 类名或前缀冲突、间距、圆角、动效、--dsh-space-*、宿主 DSH 版本、组件升级时也应触发。
-version: 1.6.1
+version: 1.7.0
 author: Jianan
 ---
 
@@ -38,8 +38,11 @@ dsh-ui-cell 是 DSH 插件专用的 shadcn 式组件源：`add` 把组件**源�
 # 0. 先确认宿主 DSH 版本 ≥ 宿主下限（registry.json 的 minHostDsh，当前 0.2.2-rc.2）
 #    低于下限：引用了 rc.2 才有的 token 的件（json-tree / hover-card / toast / tooltip…）会静默失效
 # 1. 复制（组件依赖自动解析闭包，deps 先于本体；产物无悬空导入）
-npx dsh-ui-cell add button input --to <插件根目录>
-#    常用参数：--prefix <pfx>（默认 duc-）  --force（覆盖已存在文件）  --with-deps（缺失 npm 依赖直接写进消费端 package.json，默认只提示）
+npx dsh-ui-cell add button input --prefix <pfx> --to <插件根目录>
+#    --prefix 必须插件唯一短名（duc- 只给示例与文档站；同前缀的两个插件会跨插件互染）
+#    常用参数：--force（覆盖已存在文件）  --with-deps（缺失 npm 依赖直接写进消费端 package.json，默认只提示）
+#    add 会落 manifest：<ui 目录>/.dsh-ui-cell.json（前缀 / 版本 / 组件清单，跨轮累积）；
+#    后续 add 校验前缀一致性（不一致硬报错）并报告版本漂移（点名建议 --force 的件）
 ```
 
 2. **读完 add 输出的每一条 note**，四类各有一件事要做：
@@ -86,6 +89,7 @@ npx dsh-ui-cell add button input --to <插件根目录>
 | 控件挤成一团、间距全没，但零报错 | 基础层 `foundation-css.ts` 没拼进注入器（或没排第一），组件里的 `var(--dsh-space-*)` 解析失败，那条声明被静默丢弃 | 把 foundation 的 styles 拼在注入器第一段 |
 | 控件外观互相覆盖（如 segmented-tabs 的 tab 变成药丸按钮、指示器四角外露） | styles 拼接顺序违反依赖序：被复用件排在了复用件之后，复用件的覆盖规则全部失效 | 按依赖序重排聚合模块（被复用者先注入）；add 的 note 有本次闭包的顺序 |
 | 重新 add 后新旧类名对不上 | 上次用旧默认 `duk-`，本次默认 `duc-` | add 加 `--prefix duk-` 保持同一命名空间，或择机整体迁移 |
+| 两个插件同页时组件外观互相串（一方改过副本或版本漂移后） | 两个插件用了**同一个前缀**：产物类名同空间，同特异性规则按注入顺序后者胜，跨插件互染 | 前缀必须插件唯一（`duc-` 只给示例与文档站）；045 起 add 落 manifest，同插件目录前缀不一致直接硬报错 |
 | --force 之后本地改动消失 | 覆盖是设计行为 | add 前先 diff / 备份本地修改 |
 | TextShimmer 明明在动，文字上却看不到那道扫光 | `--dsw-alias-label-shimmer` 是**绝对值**（亮色 30% 黑 / 暗色 45% 白），不随被作用的文字走；压在正文色上等于同色叠加 | 给它一个跟底色有对比的值：`style={{ '--dsw-alias-label-shimmer': 'var(--dsw-alias-label-secondary)' }}`（DSH 应用的跑动状态就是改这个 token 的，见组件头注） |
 | 面板 / 抽屉关掉后赖着不走（几百毫秒才消失），无报错 | 消费端自己关了动画（`* { animation: none }` 或动画样式没注入）：`animationend` 永不触发，组件只能等兜底定时器（disclosure-row 400ms / sheet 800ms）。注意 `usePrefersReducedMotion()` 只看**系统**开关，读不到「样式被关了」 | 别全局关动画；交给系统的 `prefers-reduced-motion` 降级（那条路径组件认）。真要关就一并写 `@media (prefers-reduced-motion: reduce)` 块 |
