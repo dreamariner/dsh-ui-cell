@@ -13,19 +13,24 @@
 //   --dsh-space-8）；注意 portal 到 body 的弹层不在子树内，取的是规范值。
 //   改副本 = 改全页 = 辐射其它插件，是规范违例。
 //
+// 加载 / 卸载自包含（引用计数，044 修订，2026-11-29）：
+//   injectCellStyles 返回**配对的 dispose**，一次 inject 配一次 dispose（React 的
+//   useEffect 清理函数天然成对）。注册表按块计数：dispose 把所用块的计数减一，
+//   计数归零才真正移除（缺省落点删 <style>，mount 的 remover 被调用）并出册。
+//   共享块只要还有一个使用方就活着——谁的卸载都不会动别人还在用的块，
+//   插件的加载与卸载因此互不影响；自己的独有块则随自己的卸载清干净。
+//   双重 dispose 容错（计数钳在零，不抛错）；配对纪律破了（只注不放）只会留下
+//   惰性冗余，不会伤到别人。
+//
 // 注册表为什么挂在 document 上（Symbol.for）：
-//   每个插件手里都是自己复制的一份本模块，模块级 WeakMap 各自独立，共享不了；
+//   每个插件手里都是自己复制的一份本模块，模块级的 Map 各自独立，共享不了；
 //   Symbol.for 是跨模块副本的全局符号注册表，把 Map 挂在 document 对象上（按
-//   document 分桶），同一页面的多份模块副本读写同一张表，跨插件去重才成立；
-//   多 frame 各自的 document 各自分桶，天然隔离，Map 随 document 回收。
+//   document 分桶），同一页面的多份模块副本读写同一张表，跨插件去重与计数才
+//   成立；多 frame 各自的 document 各自分桶，天然隔离，Map 随 document 回收。
 //
-// 卸载语义：不提供移除。去重后样式节点归属首个注入者，引用计数会让「跳过注入的
-//   插件」在首注者卸载时丢样式；而规范面文本全页等价，残留节点惰性无害（值相同），
-//   用它换零卸载协调。组件前缀块同理（复制式模型本就不回收）。
-//
-// 哈希：cyrb53 —— 零依赖 53 位字符串哈希；命中后做**全文比对**，不同文（理论碰撞）
-//   照样注入，宁重勿缺。混版本共存时（两个插件 dsh-ui-cell 版本不同，规范面文本有差）
-//   两块都会落地、按源序后者胜——与不去重时的行为一致，去重不改变语义。
+// 哈希与碰撞：cyrb53（零依赖 53 位字符串哈希）；同 key 不同文（理论碰撞）时另开
+//   槽位各自计数，宁重勿缺。混版本共存时（两个插件 dsh-ui-cell 版本不同，规范面
+//   文本有差）两块都落地、按源序后者胜——与不去重时行为一致，去重不改变语义。
 
 /** 53 位字符串哈希（cyrb53，零依赖，公有领域实现）。 */
 function cyrb53(str: string, seed = 0): string {
@@ -43,50 +48,92 @@ function cyrb53(str: string, seed = 0): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16)
 }
 
-/** 同一 document 的去重注册表：hash → 首注文本（跨模块副本经 Symbol.for 共享）。 */
+/** 注册表条目：一块的使用计数、全文（碰撞比对）、节点与 mount 清理器。 */
+interface RegistryEntry {
+  count: number
+  text: string
+  node: HTMLStyleElement | null
+  mountRemover: (() => void) | null
+}
+
+/** 同一 document 的注册表：hash → 条目（跨模块副本经 Symbol.for 共享，按 document 分桶）。 */
 const REGISTRY = Symbol.for('dsh-ui-cell.style-registry')
 
-function registryOf(doc: Document): Map<string, string> {
-  const holder = doc as unknown as { [REGISTRY]?: Map<string, string> }
+function registryOf(doc: Document): Map<string, RegistryEntry> {
+  const holder = doc as unknown as { [REGISTRY]?: Map<string, RegistryEntry> }
   const existing = holder[REGISTRY]
   if (existing !== undefined) return existing
-  const created = new Map<string, string>()
+  const created = new Map<string, RegistryEntry>()
   holder[REGISTRY] = created
   return created
 }
 
+/** 理论哈希碰撞的兜底：同 key 不同文就另开槽位（宁重勿缺）。 */
+function slotFor(registry: Map<string, RegistryEntry>, key: string, text: string): string {
+  let slot = key
+  let bump = 0
+  for (;;) {
+    const entry = registry.get(slot)
+    if (entry === undefined || entry.text === text) return slot
+    bump += 1
+    slot = `${key}#${bump}`
+  }
+}
+
 export interface InjectCellStylesOptions {
-  /** 自定义落点（panel-css 模式传它，把去重后的块拼进自己的注入器）；缺省向 doc.head 追加独立的 <style>。 */
-  mount?: ((text: string, doc: Document) => void) | undefined
+  /**
+   * 自定义落点（panel-css 模式传它，把去重后的块拼进自己的注入器）。可返回
+   * 一个 remover：计数归零时被调用，负责把这块从自己的注入器里撤掉；
+   * 不返回则清理自理。
+   */
+  mount?: ((text: string, doc: Document) => void | (() => void)) | undefined
 }
 
 /**
- * 把样式块逐块注入 document，相同文本只落地一份（跨插件去重）。
+ * 把样式块逐块注入 document，相同文本只落地一份（跨插件去重，引用计数持有）。
  * @param doc - 样式归属的 document（注册表按 document 分桶）。
  * @param chunks - 样式文本块；建议每个 css 模块的 styles 单独一块，粒度越细，
  *   跨插件共享越多（组件前缀块文本天然不同，不会被误去重）。
  * @param options.mount - 自定义落点；缺省向 doc.head 追加
  *   `<style data-dsh-ui-cell="hash前8位">`。
- * @returns 实际落地的块数（同文跳过的不计）。
+ * @returns 配对的 dispose：卸载时调用，把所用块计数减一，归零才真正移除。
+ *   React 里直接作为 effect 清理函数：`useEffect(() => injectCellStyles(…), [])`。
  */
-export function injectCellStyles(doc: Document, chunks: readonly string[], options?: InjectCellStylesOptions): number {
+export function injectCellStyles(doc: Document, chunks: readonly string[], options?: InjectCellStylesOptions): () => void {
   const registry = registryOf(doc)
-  let landed = 0
+  const touched: string[] = []
   for (const text of chunks) {
     if (text.trim() === '') continue
-    const key = cyrb53(text)
-    const seen = registry.get(key)
-    if (seen !== undefined && seen === text) continue
-    if (options?.mount !== undefined) {
-      options.mount(text, doc)
+    const key = slotFor(registry, cyrb53(text), text)
+    const entry = registry.get(key)
+    if (entry !== undefined) {
+      entry.count += 1
     } else {
-      const style = doc.createElement('style')
-      style.setAttribute('data-dsh-ui-cell', key.slice(0, 8))
-      style.textContent = text
-      doc.head.append(style)
+      let node: HTMLStyleElement | null = null
+      let mountRemover: (() => void) | null = null
+      if (options?.mount !== undefined) {
+        const remover = options.mount(text, doc)
+        mountRemover = typeof remover === 'function' ? remover : null
+      } else {
+        node = doc.createElement('style')
+        node.setAttribute('data-dsh-ui-cell', key.slice(0, 8))
+        node.textContent = text
+        doc.head.append(node)
+      }
+      registry.set(key, { count: 1, text, node, mountRemover })
     }
-    registry.set(key, text)
-    landed += 1
+    touched.push(key)
   }
-  return landed
+  return () => {
+    for (const key of touched) {
+      const entry = registry.get(key)
+      if (entry === undefined) continue // 双重 dispose 容错：钳在零，不抛错
+      entry.count -= 1
+      if (entry.count <= 0) {
+        entry.node?.remove()
+        entry.mountRemover?.()
+        registry.delete(key)
+      }
+    }
+  }
 }

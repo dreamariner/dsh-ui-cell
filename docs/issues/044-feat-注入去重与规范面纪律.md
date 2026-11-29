@@ -24,7 +24,9 @@ related: [012, 003]
    在所有插件手里逐字节相同，逐份注入纯属重复，反而可以去重。
 2. **互相影响**（真窟窿只有两条通道）：带前缀的组件类与 keyframes 已完全隔离
    （2026-11-05 复审后跨组件唯一）；真辐射通道是 foundation 的 `:root` 变量与
-   未前缀的 rawStyles——插件改自己的副本 = 改全页。
+   未前缀的 rawStyles——插件改自己的副本 = 改全页。普查四家现役消费端（姊妹插件
+   仓与内部插件仓），注入器全部各自手写且已漂移出三种形态、两种卸载语义、
+   一种缺幂等。
 
 ## 裁定（lin，2026-11-29）
 
@@ -35,19 +37,23 @@ related: [012, 003]
   私有化改名反而把规范面拆碎；规范面就该人人同一份文本
 - 重复用**内容哈希去重**消掉：同文只落地一份，机制对 foundation / rawStyles /
   任何相同文本块一视同仁
+- **插件的加载与卸载必须自包含互不影响**（修订裁定）：去重不能牺牲生命周期，
+  引用计数持有，计数归零才移除（见进度日志第二条）
 
 ## 方案
 
 - 新增基础层条目 `style-injector`（`src/inject-cell-styles.ts`，零依赖）：
-  `injectCellStyles(doc, chunks, { mount })`——分块哈希（cyrb53）+ **同文全文比对**
-  跳过（理论碰撞宁重勿缺）；注册表经 `Symbol.for('dsh-ui-cell.style-registry')` 挂在
-  document 上（跨模块副本共享、按 frame 分桶、随 document 回收）；缺省落点是
-  `doc.head` 的独立 `<style data-dsh-ui-cell="hash前8位">`，panel-css 模式传 `mount`
-  回调拼进自己的注入器；**不提供移除**（规范面文本全页等价，残留惰性无害，换零卸载
-  协调）；混版本共存时两块都落地、源序后者胜（与不去重时行为一致）
+  `injectCellStyles(doc, chunks, { mount })` 返回**配对的 dispose**——分块哈希
+  （cyrb53）+ **同文全文比对**去重（理论碰撞另开槽位，宁重勿缺）；引用计数持有，
+  dispose 把所用块计数减一，归零才真正移除（缺省落点删 `<style data-dsh-ui-cell>`，
+  mount 返回的 remover 被调用）并出册；共享块只要还有一个使用方就活着。
+  注册表经 `Symbol.for('dsh-ui-cell.style-registry')` 挂在 document 上（跨模块副本
+  共享、按 frame 分桶、随 document 回收）；混版本共存时两块都落地、源序后者胜
+  （与不去重时行为一致）
 - 配套纪律落档：AGENTS.md 红线六「统一规范面纪律」段、foundation.css 头注、
-  新手教程第 2 步注入示例重写（helper 为推荐路径，panel-css 模式传 mount 兼容）
-- add 的 note 增补 injectCellStyles 用法与规范面提醒
+  新手教程第 2 步注入示例重写（helper 为推荐路径，dispose 当 effect 清理函数，
+  panel-css 模式传 mount 兼容）
+- add 的 note 增补 injectCellStyles 用法、dispose 配对与规范面提醒
 
 ## 明确不做
 
@@ -59,9 +65,10 @@ related: [012, 003]
 
 ## 验收标准
 
-- [x] 同文块跨插件只落地一份；异文（前缀化组件块）不受影响（tests/inject-cell-styles.spec.ts 七例钉住）
+- [x] 同文块跨插件只落地一份；异文（前缀化组件块）不受影响（tests/inject-cell-styles.spec.ts 九例钉住）
+- [x] 加载/卸载自包含：共享块最后一个使用方卸载才移除，谁的 dispose 都不动别人还在用的块（引用计数测试钉住）
 - [x] 基础层双条目（foundation + style-injector）add 必带、闭包排最前（基础层测试改造后绿）
-- [x] `pnpm test` / `pnpm typecheck` 绿（184 通过 / 1 跳过）
+- [x] `pnpm test` / `pnpm typecheck` 绿
 - [x] 纪律落档：AGENTS.md 红线六、foundation.css 头注、新手教程第 2 步、add note、CHANGELOG
 - [ ] 消费端真实多插件同页验证（等 ≥2 个插件接入后实测注册表共享与去重命中）
 
@@ -70,3 +77,11 @@ related: [012, 003]
 - 2026-11-29  lin  定性（重复结构性、干扰两通道）→ 方案讨论三轮（前缀改名被规范面
   裁定否掉 → 内容哈希去重 + 统一规范面纪律胜出）→ 实现 style-injector + 纪律落档 +
   基础层测试改造 + 教程注入示例重写；护栏全绿；多插件同页实测待后续插件接入
+- 2026-11-29  lin  **修订：卸载语义从「不提供移除」改为引用计数**。lin 裁定「插件的
+  加载和卸载不应该影响其它插件」，初版纯靠惰性残留的方案被推翻：其一，卸载不清扫
+  违反自包含原则（版本迭代会积惰性垃圾）；其二，现役消费端已有 remover 派
+  （dsh-image-design / media-platforms-center 的注入器返回 remover，dsh-notify 是
+  永不删派），去重落地后 remover 删共享节点会连坐其它插件。改为引用计数：inject
+  返回配对 dispose，计数归零才移除（mount 可返回 remover 协同清理），共享块最后
+  一个使用方离场才撤，插件加载/卸载自包含互不影响。单测重写为九例（共享块存活、
+  归零移除、双重 dispose 容错、mount remover 协同），文档与教程同步

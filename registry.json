@@ -23,7 +23,7 @@
       "type": "registry:base",
       "status": "ready",
       "role": "base",
-      "description": "分块去重注入助手（044）：同文只落地一份，foundation / rawStyles 等规范面跨插件去重；Symbol.for 挂 document 分桶，零依赖，卸载不回收（规范面惰性无害）",
+      "description": "分块去重注入助手（044）：同文只落地一份，foundation / rawStyles 等规范面跨插件去重；Symbol.for 挂 document 分桶；引用计数配对 dispose，计数归零才移除，插件加载/卸载自包含互不影响；零依赖",
       "files": [
         "inject-cell-styles.ts"
       ],
