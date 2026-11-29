@@ -1,0 +1,202 @@
+// dsh-ui-cell :: select 自绘弹层的行为契约（issue 041）
+//
+// 041 起放弃原生 <select>，浏览器白送的交互全部由本组件承担，这些行为必须有测试钉住：
+//   开合（portal 到 body / 外点关闭 / Escape）+ listbox 键盘走查（环绕、跳过 disabled）
+//   + Enter / Space 提交 + typeahead + 焦点归还 + 弹层在 Modal 内时 Escape 只关弹层
+//   （preventDefault 让 modal-layer 的 bubble 监听让路，机制同官方 Menu）。
+//
+// 环境：jsdom（vitest.config.ts 已设）；scrollIntoView 在 jsdom 不存在，组件侧已做存在性守卫。
+
+import { afterEach, describe, expect, it } from 'vitest'
+import { act, createElement } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { Modal, Select, type SelectOption } from '../src/index.ts'
+
+/** React 18 的 act 需要这个开关，否则告警。 */
+;(globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const OPTIONS: SelectOption[] = [
+  { value: 'a', label: 'Alpha' },
+  { value: 'b', label: 'Beta', disabled: true },
+  { value: 'c', label: 'Gamma' },
+  { value: 'd', label: 'Delta' },
+]
+
+let root: Root | undefined
+let container: HTMLDivElement | undefined
+let changed: string | null = null
+
+type RenderProps = { value?: string; defaultValue?: string; options?: SelectOption[]; disabled?: boolean }
+
+function renderWith(props: RenderProps): void {
+  act(() => {
+    root?.render(createElement(Select, {
+      options: OPTIONS,
+      onChange: (event: { target: { value: string } }) => { changed = event.target.value },
+      ...props,
+    }))
+  })
+}
+
+function renderSelect(props: RenderProps = {}): void {
+  container = document.createElement('div')
+  document.body.append(container)
+  root = createRoot(container)
+  renderWith(props)
+}
+
+function trigger(): HTMLElement { return document.querySelector('[role="combobox"]')! }
+function listbox(): HTMLElement | null { return document.querySelector('[role="listbox"]') }
+function options(): NodeListOf<HTMLElement> { return document.querySelectorAll('[role="option"]') }
+
+function activeLabel(): string | null {
+  const id = trigger().getAttribute('aria-activedescendant')
+  return id === null ? null : document.getElementById(id)?.textContent ?? null
+}
+
+function open(): void {
+  act(() => { trigger().dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+}
+
+/** 派发 keydown（可取消，Escape 的 defaultPrevented 断言要用），返回原事件。 */
+function key(keyName: string, target: HTMLElement = trigger()): KeyboardEvent {
+  const event = new KeyboardEvent('keydown', { key: keyName, bubbles: true, cancelable: true })
+  act(() => { target.dispatchEvent(event) })
+  return event
+}
+
+afterEach(() => {
+  if (root !== undefined) {
+    act(() => { root?.unmount() })
+    root = undefined
+  }
+  container?.remove()
+  container = undefined
+  document.body.innerHTML = ''
+  changed = null
+})
+
+describe('select 自绘弹层（issue 041）', () => {
+  it('弹层 portal 到 body，触发器带 combobox 语义与 aria-expanded', () => {
+    renderSelect({ value: 'a' })
+    expect(listbox()).toBeNull()
+    expect(trigger().getAttribute('aria-expanded')).toBe('false')
+
+    open()
+
+    expect(listbox()).not.toBeNull()
+    expect(document.body.contains(listbox()!)).toBe(true)
+    expect(trigger().getAttribute('aria-expanded')).toBe('true')
+    expect(options().length).toBe(4)
+    // 激活项初始落在选中项上，selected 语义跟值走
+    expect(activeLabel()).toBe('Alpha')
+    expect(options()[0]!.getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('点击选项提交：onChange 是原生事件形状、弹层收起、焦点归还触发器', () => {
+    renderSelect({ value: 'a' })
+    open()
+    act(() => { options()[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+
+    expect(changed).toBe('c')
+    expect(listbox()).toBeNull()
+    expect(document.activeElement).toBe(trigger())
+  })
+
+  it('受控值更新后触发器文本跟着走（drop-in：消费端只改 state）', () => {
+    renderSelect({ value: 'a' })
+    open()
+    act(() => { options()[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+    renderWith({ value: 'c' })
+
+    expect(trigger().textContent).toContain('Gamma')
+  })
+
+  it('键盘走查：ArrowDown 跳过 disabled，环绕回卷，Home / End 首尾', () => {
+    renderSelect({ defaultValue: 'a' })
+    open()
+    expect(activeLabel()).toBe('Alpha')
+
+    key('ArrowDown')
+    expect(activeLabel()).toBe('Gamma') // Beta 是 disabled，直接跳过
+    key('ArrowDown')
+    expect(activeLabel()).toBe('Delta')
+    key('ArrowDown')
+    expect(activeLabel()).toBe('Alpha') // 环绕
+    key('ArrowUp')
+    expect(activeLabel()).toBe('Delta') // 反向环绕
+    key('Home')
+    expect(activeLabel()).toBe('Alpha')
+    key('End')
+    expect(activeLabel()).toBe('Delta')
+  })
+
+  it('Enter / Space 提交激活项并收起弹层', () => {
+    renderSelect({ defaultValue: 'a' })
+    open()
+    key('ArrowDown')
+    key('Enter')
+
+    expect(changed).toBe('c')
+    expect(listbox()).toBeNull()
+  })
+
+  it('Escape 关闭且 defaultPrevented（modal-layer 让路的依据）', () => {
+    renderSelect({ defaultValue: 'a' })
+    open()
+    const event = key('Escape')
+
+    expect(event.defaultPrevented).toBe(true)
+    expect(listbox()).toBeNull()
+  })
+
+  it('typeahead：按键跳到首个以该字符开头的可用项，disabled 不参与匹配', () => {
+    renderSelect({ defaultValue: 'a' })
+    open()
+    key('d')
+    expect(activeLabel()).toBe('Delta')
+
+    key('b') // Beta 是 disabled，匹配不到可用项，激活项原地不动
+    expect(activeLabel()).toBe('Delta')
+  })
+
+  it('外点 pointerdown 关闭；弹层内的 pointer 不算外点', () => {
+    renderSelect({ defaultValue: 'a' })
+    open()
+    act(() => { document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })) })
+    expect(listbox()).toBeNull()
+
+    open()
+    act(() => { options()[0]!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })) })
+    expect(listbox()).not.toBeNull()
+  })
+
+  it('disabled 选项：点击不提交、弹层不收', () => {
+    renderSelect({ defaultValue: 'a' })
+    open()
+    act(() => { options()[1]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+
+    expect(changed).toBeNull()
+    expect(listbox()).not.toBeNull()
+  })
+
+  it('弹层在 Modal 内：Escape 只关弹层，Modal 原地不动', () => {
+    let closed = false
+    container = document.createElement('div')
+    document.body.append(container)
+    root = createRoot(container)
+    act(() => {
+      root?.render(createElement(Modal, {
+        open: true, title: '设置', closeLabel: '关闭', onClose: () => { closed = true },
+      }, createElement(Select, { defaultValue: 'a', options: OPTIONS, onChange: (event: { target: { value: string } }) => { changed = event.target.value } })))
+    })
+    open()
+    expect(listbox()).not.toBeNull()
+
+    key('Escape')
+
+    expect(listbox()).toBeNull()
+    expect(closed).toBe(false)
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+  })
+})

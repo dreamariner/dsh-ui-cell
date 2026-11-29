@@ -1,72 +1,114 @@
-/* Select: native <select> 的 token 化外衣（本仓自有，规格对齐 Input.module.css）。 */
+/* Select: 自绘下拉（本仓自有，041 起弹层 portal 到 body，样式全可控）。
+   收拢态规格对齐 Input（32px 高、layer-1 底、radius-md），展开态规格对齐 combobox
+   （layer-2 面板、lv2 阴影、条目 hover / 选中态）。 */
+
 .wrap {
-  position: relative;
+  display: inline-flex;
+}
+
+.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* 触发器是 combobox 按钮：外观与旧版 native select 一致（chevron 收进 flex 流，
+   离右边框 8px、与文字间隔 6px，几何与 014 时代的组合值方案等价但不再需要例外登记）。 */
+.trigger {
   display: inline-flex;
   align-items: center;
+  gap: var(--dsh-space-6);
   box-sizing: border-box;
   height: 32px;
-  /* 裁掉 select 的直角：它现在带不透明底色（见下），四角要跟包裹层的圆角走。 */
-  overflow: hidden;
+  padding: 0 var(--dsh-space-8);
   border: 0.5px solid var(--dsw-alias-border-l4);
   border-radius: var(--dsw-radius-md);
   background: var(--dsw-alias-bg-layer-1);
+  outline: none;
+  cursor: pointer;
+  font: var(--dsw-font-s-14);
+  color: var(--dsw-alias-label-primary);
+  text-align: left;
 }
 
-.wrap:focus-within {
+/* 焦点指示走边框色（与 input / combobox 同款），不用 UA outline。 */
+.wrap:focus-within .trigger {
   border-color: var(--dsw-alias-state-business-primary);
 }
 
-/* 原生 select 铺满包裹层并隐藏自身箭头（右侧改用宿主风格的 chevron）。 */
-.select {
-  appearance: none;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  /* 右内边距是组合值：8（右偏移）+ 14（chevron 图标）+ 6（图标与文字的间隔），
-     不是节奏值，故不归一到刻度（issue 012 的组合值例外）。 */
-  padding: 0 28px 0 var(--dsh-space-8);
-  border: none;
-  outline: none;
-  /* 必须不透明：Windows / Linux 上展开的选项列表是页面外的系统控件，
-     它的底色取自 select 自身的 background（option 没写颜色时取它，
-     再没有就回落到白）。这里写 transparent 会让弹层白底，且 color-scheme
-     救不回来（issue 039 的第一版修法就错在这，见 issue 040）。 */
-  background: var(--dsw-alias-bg-layer-1);
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--dsw-alias-label-primary);
-  cursor: pointer;
-}
-
-.select:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
-}
-
-/* 展开后的选项列表由 Chromium 自绘（Windows / Linux 上是页面外的系统控件），
-   页面 CSS 够不到容器，但能通过 option 的 background / color 影响条目配色。
-   底色已在 .select 上给足；这里显式给条目上色，避免出现「白底上浅色字」。 */
-.select option {
-  background: var(--dsw-alias-bg-layer-1);
-  color: var(--dsw-alias-label-primary);
-}
-
-/* color-scheme 只管到滚动条、原生控件这类 UA 部分，弹层容器不认它；
-   保留声明是为了让 UA 控件与主题同源（issue 039 / 040）。 */
-.select {
-  color-scheme: light;
-}
-
-body[data-ds-dark-theme] .select {
-  color-scheme: dark;
+.value {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chevron {
-  position: absolute;
-  right: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  flex: none;
   color: var(--dsw-alias-label-tertiary);
-  pointer-events: none;
+  transition: transform var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+/* 弹层是页面内的普通 DOM：portal 到 body，宿主面板的 overflow / z-index 都裁不到它。 */
+.list {
+  position: fixed;
+  z-index: 1100;
+  box-sizing: border-box;
+  max-height: var(--dsh-anchored-max-height, 320px);
+  overflow: auto;
+  padding: var(--dsh-space-4);
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-2);
+  box-shadow: var(--dsw-shadow-lv2);
+  animation: select-in var(--ds-transition-duration-fast) var(--ds-ease-in-out);
+}
+
+@keyframes select-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+
+  .list {
+    animation: none;
+  }
+}
+
+.option {
+  display: block;
+  width: 100%;
+  padding: var(--dsh-space-6) var(--dsh-space-8);
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font: var(--dsw-font-s-14);
+  color: var(--dsw-alias-label-primary);
+}
+
+/* 悬停与键盘激活同底色；选中项不吃这两态（红线 10：避免「白字压浅底」的脏中间态）。 */
+.option:hover:not([aria-selected='true']),
+.option[data-active]:not([aria-selected='true']) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.option[aria-selected='true'] {
+  color: var(--dsw-alias-brand-primary);
+  font-weight: 500;
+}
+
+.option[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
 }

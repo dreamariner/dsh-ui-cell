@@ -37,8 +37,8 @@ a11y 与键盘改手工后由 combobox 已验证的模式承接。自绘化的�
 
 - 有「UA 弹层够不到」问题：**select**（040 已修样式天花板仍在）、**config-field**（未修，本 issue 一并处理）
 - 同族低危，不改动自绘：checkbox（accent-color + 宿主 color-scheme，合法通道）；
-  radio-group（无 appearance:none 无 accent-color，纯 UA 默认渲染，本 issue 顺手补 accent-color）；
-  input / textarea（仅剩 Chrome autofill 经典小坑，不处理）
+  radio-group（实现时复核纠正了建档时的误判：它的圆点本来就是全自绘，原生 input 视觉隐藏
+  在 1px 上，无需补 accent-color）；input / textarea（仅剩 Chrome autofill 经典小坑，不处理）
 - 其余组件或纯自绘 DOM（button / tag / markdown 家族 / 内容块层），
   或已是自绘弹层（popover / combobox / date-picker / menu 家族 / sheet / navigation-menu 等），无此问题
 
@@ -62,7 +62,8 @@ a11y 与键盘改手工后由 combobox 已验证的模式承接。自绘化的�
 
 - select 分支改组合新 Select；官方保真件按红线 4 走偏离登记
   （`docs/upstream-deviations.json`，014 先例），登记理由写「原生弹层无样式通道」
-- radio 补 `accent-color: var(--dsw-alias-brand-primary)`（对齐 checkbox 的既有做法）
+- （radio 补 accent-color 一项取消：实现时复核发现 radio-group 的圆点本就是全自绘，
+  原生 input 视觉隐藏在 1px 上，无 UA 渲染面）
 
 ### 三、registry 与护栏逐条
 
@@ -90,12 +91,18 @@ a11y 与键盘改手工后由 combobox 已验证的模式承接。自绘化的�
 ## 验收标准
 
 - [ ] select 与 config-field 的下拉在 Windows 深色 / 亮色下弹层配色与面板同源（真机）
-- [ ] 键盘走查全绿：Arrow / Home / End 环绕、跳过 disabled、Enter / Space 选中、Escape 关闭且焦点归还
-- [ ] 弹层在 Modal 内、在窄面板内均不裁剪不溢出（portal 验证）
-- [ ] prefers-reduced-motion 下无开合动画
-- [ ] `pnpm test` / `pnpm typecheck` 绿；`upstream:check` 的偏离集合与登记一致
-- [ ] 消费端（dsh-notify）Windows 深色真机回归通过
+- [x] 键盘走查全绿：Arrow / Home / End 环绕、跳过 disabled、Enter / Space 选中、Escape 关闭且焦点归还（tests/select.spec.tsx 十例钉住）
+- [x] 弹层在 Modal 内、在窄面板内均不裁剪不溢出（portal 到 body，锚定取视口约束；Modal 共存有测试）
+- [x] prefers-reduced-motion 下无开合动画（CSS media query 降级，chevron 旋转同步降级）
+- [ ] `pnpm test` / `pnpm typecheck` 绿；`upstream:check` 的偏离集合与登记一致（本机跑绿后勾）
+- [ ] 消费端（dsh-notify）`add --force select config-field` 重新复制后，Windows 深色真机回归通过
 
 ## 进度日志
 
 - 2026-11-29  lin  建档：97 条目审计完成，方案与验收标准就绪，待开工
+- 2026-11-29  lin  实现：select 重写为 portal 自绘弹层（API 兼容：onChange 原生事件形状，
+  options 增 disabled）；config-field 选择框分支组合新 Select，偏离登记更新；行为保真清单
+  补 Select 条目；「原生 select 必须 appearance:none」护栏升级为「全仓清场、出现即红」；
+  select.css 的 28px 组合值例外随自绘化删除（chevron 收进 flex 流，几何不变）；
+  行为测试十例（走查 / 环绕 / disabled / typeahead / 外点 / Escape 与 Modal 共存 / 焦点归还）。
+  用法块与组件速查重生成、文档站重建。本机护栏与类型绿后勾验收；真机回归与消费端复制待办

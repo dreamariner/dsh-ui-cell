@@ -459,6 +459,8 @@ import { ConfigField } from '../ui/config-field.tsx'
 
 props：`label` / `value` / `secret` / `choices` / `disabled` / `overridden` / `invalid` / `labels` / `onChange` / `onReset`
 
+依赖：`select`（`add` 自动带上）
+
 ### InlineEditor
 
 行内编辑器：就地编辑的输入态
@@ -740,16 +742,18 @@ props：`page` / `totalPages` / `onPageChange` / `siblingCount` / `className`
 
 ### Select
 
-原生 select 的 token 化外衣：保留原生语义与移动端 picker，外观对齐 Input
+自绘下拉：弹层 portal 到 body（041 起替代原生 select），listbox 语义与键盘走查齐全，外观对齐 Input
 
 ```tsx
 import { Select } from '../ui/select.tsx'
 
-<Select value={value} onChange={setValue}
+<Select value={value} onChange={(event) => setValue(event.target.value)}
   options={[{ value: 'all', label: '全部' }, …]} />
 ```
 
-props：`options` / `className`
+props：`options` / `className` / `value` / `defaultValue` / `onChange` / `disabled`
+
+依赖：`anchored-position` / `dismiss-on-outside-pointer` / `keyboard-composition` / `focus`（`add` 自动带上）
 
 ### Combobox
 

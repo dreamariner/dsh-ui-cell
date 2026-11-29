@@ -23,7 +23,7 @@
     {
       "entry": "config-field",
       "kind": "保真偏离",
-      "reason": "控件字号归主题档位、按钮去 UA padding、select 换 DSH chevron（DOM 多一层包裹，箭头不再由浏览器自绘），见 docs/issues/014。"
+      "reason": "控件字号归主题档位、按钮去 UA padding（docs/issues/014）；041 起 select 分支组合本仓自有 Select（自绘弹层），原生 select 的展开列表是页面外系统控件、样式无通道（docs/issues/040）。"
     },
     {
       "entry": "anchored-position",

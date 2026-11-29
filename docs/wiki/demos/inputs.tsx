@@ -10,7 +10,7 @@ function SelectSection() {
   return (
     <Demo id="select" title="Select" code={`import { Select } from '../ui/select.tsx'
 
-<Select value={value} onChange={setValue}
+<Select value={value} onChange={(event) => setValue(event.target.value)}
   options={[{ value: 'all', label: '全部' }, …]} />`}>
       <div style={{ width: 200 }}>
         <Select

@@ -970,7 +970,8 @@ describe('间距与动效规范（issue 012）', () => {
    * （官方 spacing 参考也强调距离由关系决定，不由数值决定）。
    */
   const SPACING_COMPOSED = new Map<string, string[]>([
-    ['select.css', ['28px']], // 右内边距 = 8（右偏移）+ 14（chevron）+ 6（间隔）
+    // select.css 的 28px 例外已随 041 自绘化删除：chevron 收进 flex 流（gap 6 + 图标 14，
+    // 右内边距走 --dsh-space-8），不再需要组合值。
     ['collapsible.css', ['28px']], // 内容缩进 = 8（触发器左内边距）+ 14（chevron）+ 6（间隔）
     ['accordion.css', ['34px']], // 内容缩进 = 12（触发器左内边距）+ 14（chevron）+ 8（头部 gap）
   ])
@@ -1111,20 +1112,21 @@ describe('间距与动效规范（issue 012）', () => {
     // Accordion / Collapsible / DisclosureRow）不是一个语言；而且实测 Chromium 的原生
     // 箭头不随 padding-right 移动（12px 与 28px 两档位置完全一致），CSS 改不动它，
     // 只能换自定义图标 —— 那就得在源头挡住，别等复审再抓。
-    // 口径：渲染原生 <select> 的组件，其样式里必须有 appearance: none（配 DSH chevron）。
+    // 041（2026-11-29）口径升级：原生 select 的展开列表是页面外系统控件，页面 CSS 只有
+    // select 自身 background / option color / color-scheme 三个口子（039 / 040 两轮实测），
+    // select 已整体自绘化（portal 弹层）。全仓清场：任何组件再渲染原生 <select> 都直接红，
+    // 要走回头路就先重新审视 041 的决定，别静默回退。匹配前剥注释：头注记里提到
+    // <select> 是历史说明，不算渲染。
     const bad: string[] = []
     for (const item of registry.items) {
       if (item.status !== 'ready') continue
-      const rendersSelect = item.files
-        .filter(f => f.endsWith('.tsx'))
-        .some(f => /<select[\s>]/.test(readFileSync(join(src, f), 'utf8')))
-      if (!rendersSelect) continue
-      const css = item.files
-        .filter(f => f.endsWith('.css'))
-        .map(f => readFileSync(join(src, f), 'utf8'))
-        .join('\n')
-      if (!/appearance:\s*none/.test(css)) bad.push(item.name)
+      for (const f of item.files.filter(f => f.endsWith('.tsx'))) {
+        const code = readFileSync(join(src, f), 'utf8')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/^\s*\/\/.*$/gm, '')
+        if (/<select[\s>]/.test(code)) bad.push(`${item.name}（${f}）`)
+      }
     }
-    expect(bad, `原生 select 没收掉浏览器自绘箭头（要改用 DSH chevron）：\n${bad.join('\n')}`).toEqual([])
+    expect(bad, `仓内又出现了原生 <select>（041 已自绘化，别静默回退）：\n${bad.join('\n')}`).toEqual([])
   })
 })

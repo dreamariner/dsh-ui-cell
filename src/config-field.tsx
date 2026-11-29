@@ -3,8 +3,10 @@
 // DOM 结构、行为与 token 引用照抄官方；类名前缀化由 add 转换器处理。
 //
 // ⚠ 本仓侧改动（2026-11-18 起，issue 014）：选择框多一层包裹，用来把浏览器自绘的
-// 箭头换成 DSH 的 chevron（与本仓自有 Select 同一套处理）。上游原文件是裸 <select>，
-// DSH 升级 re-diff 时保留本仓这一层。
+// 箭头换成 DSH 的 chevron。上游原文件是裸 <select>，DSH 升级 re-diff 时保留本仓这一层。
+// ⚠ 本仓侧改动（2026-11-29 起，issue 041）：选择框分支改组合本仓自有 Select（自绘
+// 弹层），原生 select 的展开列表是页面外系统控件、样式无通道（040），包裹层与
+// chevron 一并由 Select 承担。上游 re-diff 时保留本仓这一处。
 /** Controlled configuration input shared by generated and custom forms. */
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { ConfigField } from './config-field.tsx'
@@ -14,7 +16,7 @@
 // ────────────────────────────────────────────────────────────────────────
 
 import { useId } from 'react'
-import { IconChevronDownOutlineRegular } from './icons.tsx'
+import { Select } from './select.tsx'
 import css from './config-field.css'
 
 /** Field state and localized controls supplied by the owning form. */
@@ -53,16 +55,16 @@ export function ConfigField(props: ConfigFieldProps) {
       {props.overridden ? <button type="button" disabled={props.disabled} onClick={props.onReset}>{props.labels.reset}</button> : null}
     </div>
     {props.choices.length > 0
-      ? <span className={css.selectWrap}>
-        <select id={id} value={props.value} disabled={props.disabled} aria-invalid={props.invalid}
-          onChange={(event) => { if (event.target.value === '') props.onReset(); else props.onChange(event.target.value) }}>
-          <option value="">{props.labels.inherited}</option>
-          {props.choices.map(choice => <option key={choice} value={choice}>{choice}</option>)}
-        </select>
-        <span aria-hidden="true" className={css.selectChevron}>
-          <IconChevronDownOutlineRegular size={14} />
-        </span>
-      </span>
+      ? <Select
+        id={id}
+        className={css.selectStretch}
+        value={props.value}
+        disabled={props.disabled}
+        aria-invalid={props.invalid}
+        options={[{ value: '', label: props.labels.inherited },
+          ...props.choices.map(choice => ({ value: choice, label: choice }))]}
+        onChange={(event) => { if (event.target.value === '') props.onReset(); else props.onChange(event.target.value) }}
+      />
       : props.secret
         ? <input id={id} type="password" autoComplete="new-password" value={props.value} disabled={props.disabled}
           aria-invalid={props.invalid} onChange={(event) => { props.onChange(event.target.value) }} />

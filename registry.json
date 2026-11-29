@@ -101,13 +101,17 @@
       "name": "select",
       "type": "registry:ui",
       "status": "ready",
-      "description": "原生 select 的 token 化外衣：保留原生语义与移动端 picker，外观对齐 Input",
+      "description": "自绘下拉：弹层 portal 到 body（041 起替代原生 select），listbox 语义与键盘走查齐全，外观对齐 Input",
       "files": [
         "select.tsx",
         "select.css"
       ],
       "dependencies": [
-        "icon"
+        "icon",
+        "anchored-position",
+        "dismiss-on-outside-pointer",
+        "keyboard-composition",
+        "focus"
       ],
       "upstream": null
     },
@@ -291,9 +295,9 @@
         "config-field.css"
       ],
       "dependencies": [
-        "icon"
+        "select"
       ],
-      "upstream": "packages/client/ui-primitives/src/ConfigField.tsx（本仓侧改动见 docs/issues/014：控件字号归主题档位、按钮去 UA padding、select 换 DSH chevron（DOM 多一层包裹，箭头不再由浏览器自绘））"
+      "upstream": "packages/client/ui-primitives/src/ConfigField.tsx（本仓侧改动见 docs/issues/014：控件字号归主题档位、按钮去 UA padding；041 起 select 分支组合本仓自有 Select，自绘弹层，原生 select 的展开列表是页面外系统控件、样式无通道，见 docs/issues/040）"
     },
     {
       "name": "connection-indicator",

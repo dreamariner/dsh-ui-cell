@@ -4,6 +4,25 @@
 
 ## 未发布
 
+### 新能力与改进（消费端重新 `add --force` 才能吃到）
+
+- **select 自绘化（issue 041，shadcn 同构）**：放弃原生 `<select>`，弹层 portal 到 body
+  （combobox 同款锚定与外点关闭），Windows / Linux 上「展开列表是页面外系统控件、页面
+  CSS 只有 select 自身 background / option color / color-scheme 三个口子」的平台天花板
+  从根上消失（039 / 040 两轮白底问题的终点）。浏览器白送的行为按 WAI-ARIA listbox 模式
+  手工补齐并进红线保真清单：键盘走查（Arrow/Home/End 环绕、跳过 disabled）、
+  Enter / Space 选中、typeahead（挂 IME composition 守卫）、Escape 关闭且焦点归还触发器
+  （preventDefault 让 modal-layer 让路，弹层在 Modal 内只关自己）、外点关闭；
+  options 新增 disabled 字段。**onChange 保持原生事件形状（event.target.value），
+  消费端 drop-in 无需改写**；ref 指向触发按钮（focus() 可用）。
+- **config-field 的选择框分支改组合新 Select**（040 的漏网之鱼：它内部也渲染裸
+  `<select>`，Windows 深色弹层配色未封口），包裹层与 chevron 一并由 Select 承担，
+  控件外观走 Select 规格（与 Input 同款）；偏离登记已更新（red line 4）。
+- **护栏口径升级**：仓内任何组件再渲染原生 `<select>` 直接红（此前只要求
+  `appearance: none` 收箭头）；select.css 的 28px 组合值例外随自绘化删除
+  （chevron 收进 flex 流，几何不变）。
+  **要重新 add 的条目**：select / config-field。
+
 ### 修复（消费端重新 `add --force` 才能吃到）
 
 - **select 弹层在 Windows 深色主题下仍白底（issue 040，修正 039 的根因判断）**：
