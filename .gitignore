@@ -5,3 +5,6 @@ node_modules/
 # 结果是仓库克隆下来就跑不了（CI 2026-11-19 首次真跑才暴露：scripts/lib/paths.mjs 找不到）。
 /lib/
 *.tsbuildinfo
+
+# macOS 目录元数据（Finder 打开仓目录即生成）
+.DS_Store
