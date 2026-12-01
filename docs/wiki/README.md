@@ -44,7 +44,7 @@ shadcn 式的新手教程 + 可视组件文档站。
 ```
 docs/wiki/
 ├── README.md            # 本文件
-├── index.html           # 组件文档站（生成物，勿手改；pnpm docs:build 重建）
+├── index.html           # 组件文档站（构建产物，不入库；pnpm docs:build 本地生成，CI 里由 pages.yml 构建部署）
 ├── 01-新手教程.md        # shadcn 式上手教程
 ├── 02-token纪律与升级.md  # 两道闸 + 命名空间 + DSH 升级同步流程
 ├── 03-依赖分层.md        # atom/content 两档 + add 的依赖交接 + bundle 影响
@@ -58,6 +58,8 @@ docs/wiki/
 ## 维护约定
 
 - 加新组件：`src/` 里落地并登记 registry.json → 在 `demos/` 对应分类补一个 section
-  （typecheck 会兜住 props 拼写）→ `pnpm docs:build` 重建 index.html
+  （typecheck 会兜住 props 拼写）→ 推送后 CI 自动重建并发布站点
 - 站点构建需要 `DSH_CHECKOUT`（token 同源），与 vendor 同一个环境变量
-- `index.html` 是生成物：每次重建后随源一起提交，GitHub Pages 可直接指向本目录
+- `index.html` 是构建产物，**不入库**（`.gitignore` 排除，2026-12-01 起）：本地要预览就跑
+  `pnpm docs:build` 生成后打开；线上站点由 `pages.yml` 在 CI 里构建部署，
+  推送即发布，不再有「产物过期」这个状态

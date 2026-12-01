@@ -104,12 +104,13 @@ pnpm test && pnpm typecheck
 | token 存在性 | 引用了目标版本里不存在的 token |
 | 例外表瘦身检查 | 上游已修、本仓还兜着 |
 
-### 步骤 7 · 重建文档站 + 实机抽查
+### 步骤 7 · 本地构建文档站 + 实机抽查
 
 ```bash
-DSH_CHECKOUT=<checkout> pnpm docs:build
+DSH_CHECKOUT=<checkout> pnpm docs:build   # 产物 docs/wiki/index.html 已不入库（2026-12-01 起）
 ```
 
+产物仅用于本地预览与实机抽查，**不需要提交**；线上站点由 `pages.yml` 在 CI 里构建部署。
 至少抽查：受影响组件的渲染（亮色 + 暗色两套）、改了 token 的件（配色是否还在）、
 改了动画的件（动效是否还在）。**diff 看不出「暗色还对不对」**，只能实机看。
 
@@ -142,11 +143,12 @@ DSH_CHECKOUT=<checkout> pnpm upstream:check   # 实际偏离集合 == 登记集�
 |---|---|---|
 | guardrails | `pnpm typecheck` + `pnpm test` | 157 条护栏的主体 |
 | build | tsdown 产物 + `npm pack` 清单 | 「装上不能用」（bin 指向的产物没落盘）、包里漏文件 |
-| upstream-fidelity | 克隆公开上游的基线 tag → token 清单逐字节一致 + 逐件保真（偏离须已登记）+ 文档站新鲜度 | 上游保真三条纪律此前只能本机跑 |
+| upstream-fidelity | 克隆公开上游的基线 tag → token 清单逐字节一致 + 逐件保真（偏离须已登记） | 上游保真两条纪律此前只能本机跑 |
 
-上游保真那三条（token 清单逐字节一致、逐件内容一致或已登记偏离、文档站是最新构建）
+上游保真那两条（token 清单逐字节一致、逐件内容一致或已登记偏离）
 此前**只能在本机跑**（本机要备一份 DSH checkout）。公开上游仓有我们锚定的那个 tag，
-CI 自己克隆即可，零 secrets。
+CI 自己克隆即可，零 secrets。文档站从 2026-12-01 起改为 CI 构建（`pages.yml`），
+不再有「产物新鲜度」这条检查，构建失败即部署失败。
 
 ## 一之四、发布到 npm（发版清单）
 
@@ -165,7 +167,7 @@ DSH 升级的最后一步：把当前状态发成 npm 包。以下是 2026-11-19
 | CI 绿 | `gh run list --limit 1` | 三个 job 全 success |
 | 版本没发过 | `npm view @dreamariner/dsh-ui-cell versions` | 不含当前版本 |
 | 打包清单 | `pnpm publish --dry-run` | 无警告（**也要求工作树干净**，见下） |
-| 版本戳先 bump 再重建 | 顺序：先改 `package.json` 版本号，**再** `pnpm docs:build` | CI 的文档站新鲜度检查会重建对比，站内版本戳（`build-docs.mjs @ <版本>`）取自当时的 package.json；先建后 bump = 差 3 行版本戳 = CI 红（2026-11-20 发 0.6.1 实踩，11-22 才发现） |
+| 版本戳顺序 | 先改 `package.json` 版本号，**再**打 tag / 发版 | 站内版本戳（`build-docs.mjs @ <版本>`）取自构建时的 package.json，CI 构建时读仓内版本；本地预览想看到新版本戳就 bump 后重建（产物不入库，不产生 diff） |
 
 ### 发布
 
@@ -248,7 +250,7 @@ npx dsh-ui-cell add button input modal --to my-plugin               # add 能跑
 ### 最后两笔
 
 - **父仓的 submodule 指针**：本仓在 `dreamariner/` 下，父仓要推进指针（父仓里若已有其它未推提交，自己决定什么时候一起推）
-- **站点**：文档站是提交进仓的生成物，GitHub Pages 由 `pages.yml` 工作流原样发布 `docs/wiki/`（Pages 分支模式只认 `/` 与 `/docs`，够不着 `docs/wiki`，故走 workflow 部署）；改了站点源要**重建再推**，推送后工作流自动发布，发版本身不需要额外动作
+- **站点**：文档站产物不入库（2026-12-01 起），`pages.yml` 在 CI 里构建并部署（克隆上游基线 tag → `pnpm docs:build` → 公开面检查 → 发布；Pages 分支模式只认 `/` 与 `/docs`，够不着 `docs/wiki`，故走 workflow 部署）。**推送即发布**，改了站点源不需要本地重建提交。
 
 ## 二、本轮（rc.1 → rc.5）的十个教训
 

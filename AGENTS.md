@@ -42,7 +42,7 @@ DSH 官方插件开发规范（`packages/preset/agent-preset/skills/cordis-plugi
 6. **间距与动效走规范面**（2026-11-18 起，issue 012）：本仓**自有件**（`upstream` 为空）的间距只许 `var(--dsh-space-*)`（刻度定义在 `src/foundation.css`），动效只许官方三档 duration token（`--ds-transition-duration{,-fast,-slow}`）与官方 easing（`--ds-ease-in-out`），不写 px 字面量与字面时长曲线；带动画的组件必须有 `prefers-reduced-motion` 降级。控件的字不许跟随宿主字号（不写 `font: inherit`）；渲染原生 `<select>` 的组件要 `appearance: none` 收掉浏览器自绘箭头、改挂 DSH chevron（issue 014；041 起仓内已无渲染原生 select 的组件，此条留作写自有件时的纪律）。官方保真复制件**保真不改**，走例外表（本仓已登记的偏离写在各条目 `upstream` 字段）。组合值（缩进、让位这类由图标尺寸推导的值）登记例外并写明构成。细则见 `docs/wiki/04-间距与动效规范.md`。
 
    **统一规范面纪律**（2026-11-29 起，issue 044）：`foundation.css` 与 rawStyles（katex / shiki）是 dsh-ui-cell 的**统一规范面**，消费端**不得修改副本**——多插件同页时改副本会辐射其它插件。要调整：间距在自己插件子树内覆盖同名变量（portal 到 body 的弹层不在子树内，取规范值）；第三方契约样式追加自己的规则。规范面靠 `style-injector`（`injectCellStyles`，同文跨插件只落地一份）分发，配合去重，规范面文本全页只存在一份。
-7. **公开面不写本机与个人私有信息**（2026-11-18 起，issue 013）：本仓是公开仓，文档站会发到 GitHub Pages、npm 包会发到 registry。示例里写本机绝对路径（`/Users/<名>/` 之类）等于把使用者用户名与目录结构贴到公开面上；个人私有项目与人格相关名字同理，一律用通用表述（「姊妹插件仓」「内部插件仓」）。护栏扫活面（含生成物 `docs/wiki/index.html`）：改了源文件没重建站点，护栏会红。
+7. **公开面不写本机与个人私有信息**（2026-11-18 起，issue 013）：本仓是公开仓，文档站会发到 GitHub Pages、npm 包会发到 registry。示例里写本机绝对路径（`/Users/<名>/` 之类）等于把使用者用户名与目录结构贴到公开面上；个人私有项目与人格相关名字同理，一律用通用表述（「姊妹插件仓」「内部插件仓」）。护栏扫活面；构建产物侧由 `pages.yml` 的「公开面检查（构建产物）」在 CI 构建后补扫（产物自 2026-12-01 起不入库）。
 8. **拖拽类组件跟手且能收尾**（2026-11-18 起，issue 016）：拖拽条有宽度，百分比要按「条中心对准光标」反解（分子减半个条宽、分母用容器宽）；给百分比的那一栏**不能吃 `flex-grow`**（grow 会让百分比失真，状态 45% 渲染成 72.5%，越拖越偏）；松手必须三路收尾 —— 指针捕获 + `pointerup` / `pointercancel` / 窗口 `blur`，漏掉「在窗口外松手」这一路，之后每次移动鼠标都会继续改布局（极易误触）。细则见 `skills/dsh-ui-cell/references/interaction.md`。
 9. **圆角按体量选档**（2026-11-19 起，issue 019）：本仓自有件用 `--dsw-radius-*` 家族，档位口径 —— `md`（12px）给控件与内容块、`lg`（16px）给卡片与浮层、`panel`（28px）**只给浮到内容之上的面板**（Modal / Sheet）。内容容器误用 panel 档会显突兀（28px 在 320px 宽卡片上占掉九分之一）。浮层面板要改档时给组件加 `radius` 属性，按侧边只圆「靠内容侧」两角，贴边侧保持直角（issue 026）。
 10. **小控件边框用 ≥1px、悬停不盖选中**（2026-11-19 起，issue 022 / 024）：`0.5px` 边框的水平段会被设备像素对齐整段吞掉（竖边正常、横边消失，滚动一下又「好了」），小而高对比的控件一律 ≥1px，`0.5px` 只留给大面积面板的横边；悬停规则必须显式 `:not([data-selected])`，否则点完选中、鼠标没移开的那一瞬是「白字压浅底」的脏中间态（用户读作闪一下）。
@@ -64,7 +64,7 @@ dsh-ui-cell/
 │   ├── icons.tsx                                 # 官方 icons/ 的子集（5 个）
 │   ├── use-modal-layer.ts、focus.ts、keyboard-composition.ts   # Modal 行为依赖
 │   └── index.ts                                  # 本仓 barrel（消费端不用它）
-├── docs/wiki/             # 组件 Wiki（新手教程 + token 纪律 + 依赖分层 + 间距与动效规范 + 自包含文档站 index.html；docs:build 重建）
+├── docs/wiki/             # 组件 Wiki（新手教程 + token 纪律 + 依赖分层 + 间距与动效规范 + 文档站源；index.html 是构建产物、不入库，由 pages.yml 在 CI 里构建部署）
 ├── tokens/official-tokens.json  # 官方 token 清单（pinned 快照，护栏据此做存在性校验；锚由 vendor 派生）
 ├── scripts/vendor-tokens.mjs    # 从 DSH checkout 同步 token 清单（升级期；vendor / vendor:check）
 ├── scripts/import-markdown-family.mjs  # markdown 家族的机械搬运脚本（升级期；语义裁剪仍需手工）

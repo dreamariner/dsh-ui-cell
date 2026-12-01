@@ -1,18 +1,31 @@
-# GitHub Pages 部署：把 docs/wiki/（自包含文档站 + wiki markdown）原样发上去。
+# GitHub Pages 部署：CI 里构建文档站，再把 docs/wiki/ 发上去。
 #
-# 为什么不做构建：docs/wiki/index.html 是**提交进仓的生成物**（scripts/build-docs.mjs
-# 产出，单文件自包含、零外部请求），新鲜度由 ci.yml 的 upstream-fidelity job 守着
-# （克隆上游基线 → 重建对比）。这里只做「上传 + 发布」，零构建零依赖。
+# 历史（2026-12-01 改）：此前 docs/wiki/index.html 是**提交进仓的生成物**，这里只做
+# 「上传 + 发布」，新鲜度靠 ci.yml 的 upstream-fidelity 重建对比。两个问题：
+#   ① 每次改 src/ 都要当轮重建并提交 2MB 快照，漏一次 CI 红，仓库历史里堆满完整副本；
+#   ② 「提交的产物」与「源码」本质是两份真相，靠 diff 维持一致是权宜。
+# 现在：产物由 .gitignore 排除，构建搬到这里（唯一真相 = src/），构建失败即部署失败，
+# 天然没有「产物过期」这个状态。
 #
-# 注意：Pages 的分支模式只认 / 或 /docs 两个源目录（API 限制），docs/wiki 够不着，
-# 所以走 workflow 部署（2026-11-22 起）。改了站点源要重建再推（pnpm docs:build）。
+# 构建需要 DSH_CHECKOUT（token 从上游 ui-theme 拼装）。CI 自己克隆基线 tag，
+# tag 由 registry.json 的 dshVersion 推导 —— 升级 DSH 时改 registry 就够了。
+# ⚠ 不要加 `|| true` 之类的吞错：构建挂了必须让部署红，不要发一个旧站点。
 
 name: pages
 
 on:
   push:
     branches: [main]
-    paths: ['docs/wiki/**', '.github/workflows/pages.yml']
+    # 站点内容取决于这些输入；只改 README 之类不必重新部署
+    paths:
+      - 'docs/wiki/**'
+      - 'src/**'
+      - 'registry.json'
+      - 'scripts/build-docs.mjs'
+      - 'scripts/lib/**'
+      - 'cli/add.ts'
+      - 'package.json'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -25,15 +38,68 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.9
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: pnpm install
+        run: pnpm install --frozen-lockfile
+
+      # 基线 tag 由 registry.json 的 dshVersion 推导（dsh-v0.2.2-rc.5），不写死。
+      # 与 ci.yml 的 upstream-fidelity 同一套推导，升级时两处都不用改。
+      - name: 克隆公开上游的基线 tag（文档站的 token 从这里拼装）
+        run: |
+          set -e
+          TAG="dsh-v$(node -p "require('./registry.json').dshVersion")"
+          echo "上游基线 tag：$TAG"
+          git clone --depth 1 --branch "$TAG" \
+            https://github.com/deepseek-ai/deepseek-harness.git /tmp/dsh-upstream
+
+      - name: 构建文档站
+        env:
+          DSH_CHECKOUT: /tmp/dsh-upstream
+        run: pnpm docs:build
+
+      # 产物的公开面闸门：站点要发到公网，构建产物里若混进本机路径或私有名字，
+      # 当场红。源码侧的护栏在 tests/registry.spec.ts（扫真源），但它在 CI 的
+      # guardrails job 里跑、那时产物还没生成，所以这里补一道产物侧的。
+      - name: 公开面检查（构建产物）
+        run: |
+          set -e
+          FILE=docs/wiki/index.html
+          test -s "$FILE" || { echo "构建产物不存在或为空：$FILE"; exit 1; }
+          echo "产物体积：$(wc -c < "$FILE") 字节"
+          if grep -nE '(/Users/|/home/|[A-Za-z]:\\Users\\)[A-Za-z0-9._-]+[\\/]' "$FILE"; then
+            echo "✗ 构建产物里出现本机用户目录路径（会发到公网）"; exit 1
+          fi
+          for NAME in Luna luna-dsh plugin-memory plugin-skills 林老师; do
+            if grep -qF "$NAME" "$FILE"; then
+              echo "✗ 构建产物里出现私有名字：$NAME"; exit 1
+            fi
+          done
+          echo "✓ 构建产物公开面检查通过"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs/wiki
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: docs/wiki
       - id: deployment
         uses: actions/deploy-pages@v4

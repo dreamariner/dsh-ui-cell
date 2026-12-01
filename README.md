@@ -81,7 +81,7 @@ dsh-ui-cell add <component...> --to <pluginDir> [--prefix duc-] [--force]
 
 - **样式只引用 `--dsw-alias-*` / `--dsw-radius-*` / `--dsw-elevation-*` / `--dsw-focus-ring-*`**：禁 `--dsw-static-*`（调色板原子色，官方换肤会重映射）、禁 `--dsw-specific-*`、禁字面颜色。官方规范说 alias 层是唯一稳定语义面。
 - **间距只用 `var(--dsh-space-*)`，动效只用官方 token**（2026-11-18 起，issue 012）：间距刻度是官方明确留白的那块地（官方 spacing 参考末句 *This skill defines no numeric scale*，数值归实现方），本仓在 `foundation.css` 定义 `--dsh-space-*`；动效归 `ui-theme` 持有（`--ds-transition-duration{,-fast,-slow}` / `--ds-ease-in-out`），本仓不新增全局动效变量。自有件禁 px 间距字面量、禁字面时长与字面曲线，带动画的组件必须有 `prefers-reduced-motion` 降级。控件的字不许跟随宿主字号（不写 `font: inherit`），原生 `<select>` 要收掉浏览器自绘箭头改挂 DSH chevron（issue 014）。官方保真复制件保真不改。
-- **公开面不写本机与个人私有信息**（2026-11-18 起，issue 013）：示例里不写本机绝对路径（`/Users/<名>/` 之类），个人私有项目与人格相关名字一律用通用表述。护栏扫活面，含会被发到 GitHub Pages 的 `docs/wiki/index.html`。
+- **公开面不写本机与个人私有信息**（2026-11-18 起，issue 013）：示例里不写本机绝对路径（`/Users/<名>/` 之类），个人私有项目与人格相关名字一律用通用表述。护栏扫活面；站点构建产物由 `pages.yml` 在 CI 里构建后补扫（产物不入库）。
 - **token 名必须真实存在**：拼错或官方已删除的 token 会让**整条声明被静默丢弃**（var() 解析失败）——界面少样式但零报错。本仓 有 pinned 的官方 token 清单（`tokens/official-tokens.json`）+ 存在性护栏逐个校验，DSH 升级时用 `DSH_CHECKOUT=<path> pnpm vendor` 重生成（范式同 protocol 仓的 `vendor`/`vendor:check`）。
 - **类名一律带插件前缀 + 组件名段**：复制进插件后必须重命名，且最终类名必须**跨组件唯一**（同一 `<style>` 命名空间）。`add` 负责这件事（`.button` → `duc-button`，input 的 `.wrap` → `duc-input-wrap`，keyframes 同规则），不要手抄组件绕过。
 - **行为保真清单**：Modal 的焦点陷阱/Escape/焦点归还、SegmentedControl 的键盘走查与 roving tabindex、Modal 的层级栈——官方点名要保的用户依赖行为，不得简化。
@@ -98,7 +98,7 @@ dsh-ui-cell add <component...> --to <pluginDir> [--prefix duc-] [--force]
 - `registry.json` — 组件清单（名字、状态、文件、dependencies 依赖闭包、上游出处、DSH 基线）
 - `src/` — 权威组件源码（tsx + css，类名保留上游原名便于 diff）；`src/foundation.css` 是基础层（间距刻度）
 - `cli/` — `add` 实现（复制 + 前缀化[组件名段] + keyframes 改名 + CSS→TS 转换 + 依赖闭包解析 + 基础层带入 + 依赖分层交接[tier/npmDependencies/rawStyles 原样注入]）
-- `docs/wiki/` — 组件 Wiki（新手教程 + token 纪律 + 依赖分层 + 间距与动效规范 + **DSH 升级 SOP** + 可视文档站 index.html，组件用法与实时效果）
+- `docs/wiki/` — 组件 Wiki（新手教程 + token 纪律 + 依赖分层 + 间距与动效规范 + **DSH 升级 SOP** + 文档站源）。站点产物 `index.html` 不入库，由 `pages.yml` 在 CI 里构建部署到 GitHub Pages；本地预览 `DSH_CHECKOUT=<checkout> pnpm docs:build` 生成后打开
 - `docs/upstream-deviations.json` — 与上游的已登记偏离清单（每条带理由；CI 靠它区分「有意偏离」与「没跟上」）
 - `.github/workflows/ci.yml` — CI 三个 job：护栏测试、构建与发布面清单、上游保真核对（克隆公开上游的基线 tag 逐件比对 + 文档站新鲜度）
 - `tests/` — 自守护栏：`registry.spec.ts`（registry 一致性 + token 纪律 + 存在性 + 命名空间唯一性 + 依赖闭包 + 分层交接 + 间距动效规范）与 `markdown.spec.tsx`（内容块渲染回归）

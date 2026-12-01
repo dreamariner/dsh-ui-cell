@@ -866,7 +866,10 @@ describe('命名一致性（003 改名 dsh-ui-cell，007 起护栏固化）', ()
 describe('公开面不泄露本机与个人私有信息', () => {
   const REPO = join(import.meta.dirname, '..')
 
-  /** 活面文件（含 docs/issues 与 skills；生成物 index.html 也算，它会被发到 GitHub Pages）。 */
+  /** 活面文件（含 docs/issues 与 skills）。
+   *  文档站产物 index.html 自 2026-12-01 起不入库（.gitignore 排除，CI 里构建），
+   *  本地构建过就在扫描面里、没构建过就自然跳过；CI 的产物侧补位在 pages.yml
+   *  的「公开面检查（构建产物）」步骤。 */
   function publicFiles(): string[] {
     const out: string[] = []
     const walk = (dir: string): void => {

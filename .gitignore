@@ -8,3 +8,8 @@ node_modules/
 
 # macOS 目录元数据（Finder 打开仓目录即生成）
 .DS_Store
+
+# 文档站构建产物（2026-12-01 起不入库：由 pages.yml 在 CI 里构建并部署）。
+# 源文件（docs/wiki/*.md 与 demos/）照常入库；本地预览跑 pnpm docs:build 生成。
+# 注意：写具体路径，不要写 `index.html` —— 那会忽略任意层级的同名文件。
+/docs/wiki/index.html

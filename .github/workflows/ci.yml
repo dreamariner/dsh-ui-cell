@@ -167,16 +167,6 @@ jobs:
           DSH_CHECKOUT: /tmp/dsh-upstream
         run: pnpm upstream:diff --expect docs/upstream-deviations.json
 
-      # 文档站是提交进仓的生成物：改了源文件没重建站点，公开面护栏就抓不到
-      # 新的泄露面。这里重建一次并与仓里的产物比对（构建是确定性的，同输入同输出）
-      - name: 文档站新鲜度（重建结果须与仓内产物一致）
-        env:
-          DSH_CHECKOUT: /tmp/dsh-upstream
-        run: |
-          set -e
-          pnpm docs:build
-          if ! git diff --exit-code --stat docs/wiki/index.html; then
-            echo "文档站产物与源文件不同步：改了 src/ 或 registry.json 就要重建站点（pnpm docs:build）"
-            exit 1
-          fi
-          echo "✓ 文档站是最新的"
+      # 文档站构建产物自 2026-12-01 起不入库（.gitignore 排除），由 pages.yml
+      # 在 CI 里构建并部署 —— 「产物与源码不同步」这个状态因此不再存在，
+      # 这里的新鲜度比对随之删除；构建能否成功由 pages.yml 守着。
