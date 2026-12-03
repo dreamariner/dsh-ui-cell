@@ -549,7 +549,7 @@ export function addComponents(
     }
   }
   if (prefix === 'duc-') {
-    notes.push(`前缀提醒：duc- 保留给示例与文档站。真实插件请用插件唯一短名（--prefix notify- 这类）——两个插件同前缀时，版本漂移或一方改过副本即跨插件互染（同特异性规则按注入顺序后者胜）。`)
+    notes.push(`前缀提醒：duc- 保留给示例与文档站。真实插件请用插件唯一短名（--prefix my- 这类）——两个插件同前缀时，版本漂移或一方改过副本即跨插件互染（同特异性规则按注入顺序后者胜）。`)
   }
   // 宿主版本下限：装得上不等于显示得对 —— 宿主太老时 token 解析失败 = 声明被静默丢弃
   const minHost = registry.minHostDsh
@@ -613,7 +613,7 @@ export function addComponents(
     notes.push(`已存在未覆盖（要覆盖加 --force）：${skipped.join(', ')}`)
   }
   // 注入顺序是隐性依赖（2026-11-10 实证：某消费插件把 pill 排在 segmented-tabs 之后，
-  // tab 的扁平样式被 Pill 的按钮外观整个盖掉，筛选行「药丸套方框」）。上游 CSS Modules
+  // tab 的扁平样式被 Pill 的按钮外观整个盖掉，筛选控件「药丸套方框」）。上游 CSS Modules
   // 靠哈希类名隔离，复制改名后类名共存于同一个 <style>，同特异性规则按注入顺序后者胜，
   // 所以复用别件样式的组件必须排在被复用件之后。expanded 恰好是后序闭包（deps 先于本体），
   // 直接作为注入顺序交给消费端。

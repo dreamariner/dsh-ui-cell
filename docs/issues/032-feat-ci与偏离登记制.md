@@ -50,7 +50,7 @@ diff-fence 对应件）、markdown-text（裁剪范围）、read-block（裁流�
 
 ## 二、CI：`.github/workflows/ci.yml`
 
-房规沿用兄弟仓（`products/xapp` / `products/saowen` / `products/wechat-mp-cli`）：
+房规沿用兄弟仓的既有约定：
 仓根 `.github/workflows/ci.yml`、`pnpm/action-setup@v4` + `actions/setup-node@v4`
 （node 24）+ `pnpm install --frozen-lockfile`、`permissions: contents: read`。
 

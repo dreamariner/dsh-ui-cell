@@ -100,13 +100,13 @@ export interface ChartSeries {
 }
 
 export interface TrendChartProps {
-  /** 类目（X 轴）标签，如账期月份。 */
+  /** 类目（X 轴）标签，如月份。 */
   labels: string[]
   /** 分组柱序列：每个类目下并排 series.length 根柱。 */
   series: ChartSeries[]
   /** 叠加折线：X 对齐类目中心，**独立归一化**（本组件无坐标轴，只比形态；精确读数看 title 与配套数字）。 */
   line?: ChartSeries
-  /** 高亮的类目下标（如当前账期）：柱满不透明 + 刻度提亮 + 折线打点。 */
+  /** 高亮的类目下标（如当前区间）：柱满不透明 + 刻度提亮 + 折线打点。 */
   highlightIndex?: number
   height?: number
   /** 图例（dot + 系列名）：多序列或带折线时缺省显示。 */

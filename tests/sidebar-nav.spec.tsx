@@ -22,7 +22,7 @@ let root: Root | undefined
 let container: HTMLDivElement | undefined
 
 const ITEMS = [
-  { value: 'memories', label: '记忆', badge: 12 },
+  { value: 'entries', label: '条目', badge: 12 },
   { value: 'skills', label: '技能' },
   { value: 'diary', label: '日记', disabled: true },
 ]
@@ -64,11 +64,11 @@ afterEach(() => {
 describe('sidebar-nav 的选中契约', () => {
   it('非受控：点击选中（aria-current）并回调；点已选中项不重复回调', () => {
     let selected: string | undefined
-    renderNav({ defaultValue: 'memories', onSelect: (v: string) => { selected = v } })
-    expect(item('记忆').getAttribute('aria-current')).toBe('true')
+    renderNav({ defaultValue: 'entries', onSelect: (v: string) => { selected = v } })
+    expect(item('条目').getAttribute('aria-current')).toBe('true')
     click('技能')
     expect(item('技能').getAttribute('aria-current')).toBe('true')
-    expect(item('记忆').getAttribute('aria-current')).toBeNull()
+    expect(item('条目').getAttribute('aria-current')).toBeNull()
     expect(selected).toBe('skills')
     selected = undefined
     click('技能')
@@ -76,15 +76,15 @@ describe('sidebar-nav 的选中契约', () => {
   })
 
   it('受控：value 说了算（没有 onSelect 也不自己翻转）', () => {
-    renderNav({ value: 'memories' })
+    renderNav({ value: 'entries' })
     click('技能')
     expect(item('技能').getAttribute('aria-current')).toBeNull()
-    expect(item('记忆').getAttribute('aria-current')).toBe('true')
+    expect(item('条目').getAttribute('aria-current')).toBe('true')
   })
 
   it('禁用项不可选（disabled + 不回调）', () => {
     let selected: string | undefined
-    renderNav({ defaultValue: 'memories', onSelect: (v: string) => { selected = v } })
+    renderNav({ defaultValue: 'entries', onSelect: (v: string) => { selected = v } })
     expect(item('日记').disabled).toBe(true)
     click('日记')
     expect(item('日记').getAttribute('aria-current')).toBeNull()
@@ -94,23 +94,23 @@ describe('sidebar-nav 的选中契约', () => {
 
 describe('sidebar-nav 的收起态契约', () => {
   it('收起：文字不渲染（图标位），title 保悬浮提示，nav 带 data-collapsed', () => {
-    renderNav({ collapsed: true, defaultValue: 'memories' })
+    renderNav({ collapsed: true, defaultValue: 'entries' })
     expect(nav().hasAttribute('data-collapsed')).toBe(true)
-    expect(item('记忆').textContent).toBe('')
-    expect(item('记忆').getAttribute('title')).toBe('记忆')
+    expect(item('条目').textContent).toBe('')
+    expect(item('条目').getAttribute('title')).toBe('条目')
   })
 
   it('收起：徽标缩成圆点（原徽标不渲染）', () => {
-    renderNav({ collapsed: true, defaultValue: 'memories' })
-    const btn = item('记忆')
+    renderNav({ collapsed: true, defaultValue: 'entries' })
+    const btn = item('条目')
     expect(btn.textContent).toBe('') // 文字与徽标数字都不在
     // 圆点是仅剩的可见子元素（图标位由 icon ReactNode 占，这里 items 没给 icon）
     expect(btn.querySelectorAll('span').length).toBeGreaterThanOrEqual(1)
   })
 
   it('展开：文字与徽标都在', () => {
-    renderNav({ defaultValue: 'memories' })
-    expect(item('记忆').textContent).toBe('记忆12')
+    renderNav({ defaultValue: 'entries' })
+    expect(item('条目').textContent).toBe('条目12')
   })
 })
 
@@ -156,7 +156,7 @@ describe('sidebar-nav 与 Sidebar 的收起态 Context（issue 028）', () => {
   it('显式 collapsed prop 覆盖 context；槽内 hook 不受影响（仍是壳的态）', () => {
     renderInSidebar({ collapsed: true }, { collapsed: false })
     expect(navEl().hasAttribute('data-collapsed')).toBe(false)
-    expect(navEl().textContent).toContain('记忆')
+    expect(navEl().textContent).toContain('条目')
     expect(probeEl().getAttribute('data-probe')).toBe('true')
   })
 

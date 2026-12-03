@@ -20,8 +20,8 @@
   组件零猜测：`['3']` 只认一级项 3（哪怕某个子项也叫 3），`['1','3']` 只认 1 下面的
   子项 3。`onChange` 给出 `path`（完整层级路径），状态存 `path`、原样回传 `value`
   即无歧义往返。平铺下拉（没有 children）不受影响，照旧传单值。
-  ⚠ **迁移**：级联消费端原来传 `value={subjectId}` 这类单值的，改成
-  `value={[String(categoryId), String(subjectId)]}`（只选一级项时 `[String(categoryId)]`）。
+  ⚠ **迁移**：级联消费端原来传 `value={childId}` 这类单值的，改成
+  `value={[String(parentId), String(childId)]}`（只选一级项时 `[String(parentId)]`）。
   导出了 `SelectValue` / `SelectValuePath` / `SelectChangeEvent` 三个类型。
   **要重新 add 的条目**：select。
 - **select 支持 `valueLabel`**：触发器显示的文本由消费端说了算（给了就用它）。
@@ -38,6 +38,13 @@
 
 ### 修复（消费端重新 `add --force` 才能吃到）
 
+- **select 级联：子弹落位按实时几何现算（否则会被误判成「右边放不下」）**：侧滑面板
+  入场有动画，悬停那一刻一级列表可能还在动，量到的行坐标是偏的，子弹会被判成
+  「右边放不下」而翻到列表左侧。现在锚点回调每次定位都重新判（锚定钩子每帧跟随
+  锚点，几何一变就重判），位置跟着列表走，不会停在错的一侧。**要重新 add 的条目**：select。
+- **select 级联：面板宽度也受视口约束**：`.list` 此前只约束了高度，视口极窄时子弹面板
+  的宽度会飞出视口被切掉一截；现在补 `max-width: var(--dsh-anchored-max-width)`。
+  **要重新 add 的条目**：select。
 - **select 级联：真实鼠标点不中子弹（2026-12-03 审计发现）**：两个弹层各自 portal 到
   body，外点关闭只看一级面板，点子弹的 `pointerdown` 被判成外点，整个下拉在 `click`
   落下来之前就收了。此前测试只派发 `click`，把这条漏了。现在两个面板装进同一个
@@ -49,8 +56,8 @@
   `open` 转 false 时一并清理（Escape 仍逐层关闭：先收子弹、再按收整个下拉，与上游
   Menu 的 `returnToParent` 同语义）。**要重新 add 的条目**：select。
 - **select 的 value / options[].value / defaultValue 放宽为接受 number**（与原生 select
-  一致）：0.7.0 自绘化时钉死 string，消费端传数字 id（如 `value={walletId}`、
-  `options={[{ value: c.id, … }]}`）直接类型报错（dsh-ledger 迁移实证）。内部按 DOM
+  一致）：0.7.0 自绘化时钉死 string，消费端传数字 id（如 `value={id}`、
+  `options={[{ value: row.id, … }]}`）直接类型报错（某消费端迁移实证）。内部按 DOM
   语义归一：`String(value)` 后比对，`event.target.value` 恒为 string（原生语义，
   消费端要数字自己 `Number()`）。**要重新 add 的条目**：select / config-field
   （config-field 组合 select，闭包自动带上）。

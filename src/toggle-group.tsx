@@ -3,7 +3,7 @@
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { ToggleGroup } from './toggle-group.tsx'
 //   <ToggleGroup type="multiple" value={value} onValueChange={setValue}
-//   options={[{ value: 'memory', label: '记忆' }, { value: 'skills', label: '技能' }]} />
+//   options={[{ value: 'entries', label: '条目' }, { value: 'skills', label: '技能' }]} />
 // ────────────────────────────────────────────────────────────────────────
 
 import { forwardRef, useState, type ReactNode } from 'react'

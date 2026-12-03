@@ -5,7 +5,7 @@
 // site cannot ship the control without an accessible name.
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { Switch } from './switch.tsx'
-//   <Switch checked={on} onChange={setOn} label="自动记忆" />
+//   <Switch checked={on} onChange={setOn} label="自动归档" />
 //   props：checked / onChange / label / disabled / title / className
 // ────────────────────────────────────────────────────────────────────────
 

@@ -25,10 +25,10 @@ function CardSection() {
       <div style={{ width: 320 }}>
         <Card>
           <CardHeader>
-            <CardTitle>记忆面板</CardTitle>
-            <CardDescription>展示当前会话沉淀的结构化记忆。</CardDescription>
+            <CardTitle>数据面板</CardTitle>
+            <CardDescription>展示当前会话沉淀的结构化条目。</CardDescription>
           </CardHeader>
-          <CardContent>共 902 条记忆，3 条待确认。</CardContent>
+          <CardContent>共 902 条条目，3 条待确认。</CardContent>
           <CardFooter>
             <button className="duc-button duc-button-primary duc-button-sm" type="button">查看</button>
           </CardFooter>
@@ -51,12 +51,12 @@ function AlertSection() {
     <Demo id="alert" title="Alert" wide code={`import { Alert, AlertTitle, AlertDescription } from '../ui/alert.tsx'
 
 <Alert variant="warning" icon={<IconWarningOutlineRegular size={15} />}>
-  <AlertTitle>记忆写入被跳过</AlertTitle>
+  <AlertTitle>条目写入被跳过</AlertTitle>
   <AlertDescription>该会话处于只读模式。</AlertDescription>
 </Alert>`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--dsh-space-8)', width: 380 }}>
         <Alert variant="info"><AlertTitle>信息</AlertTitle><AlertDescription>新版本 0.2.2-rc.1 已发布。</AlertDescription></Alert>
-        <Alert variant="success"><AlertTitle>成功</AlertTitle><AlertDescription>902 条记忆已重建索引。</AlertDescription></Alert>
+        <Alert variant="success"><AlertTitle>成功</AlertTitle><AlertDescription>902 条条目已重建索引。</AlertDescription></Alert>
         <Alert variant="warning" icon={<IconWarningOutlineRegular size={15} />}><AlertTitle>警告</AlertTitle><AlertDescription>该会话处于只读模式。</AlertDescription></Alert>
         <Alert variant="danger"><AlertTitle>失败</AlertTitle><AlertDescription>边界修复执行失败，已回滚。</AlertDescription></Alert>
         <Alert><AlertTitle>默认</AlertTitle><AlertDescription>无语义色的中性提示。</AlertDescription></Alert>
@@ -91,9 +91,9 @@ function AccordionSection() {
         <Accordion
           type="single"
           items={[
-            { key: 'a', header: '什么是记忆边界?', content: '记忆边界判定决定一条消息是否值得沉淀为长期记忆。' },
-            { key: 'b', header: '如何修复边界误判?', content: 'boundary_fix 会按会话日志重建 reconstructed 状态。' },
-            { key: 'c', header: '数据存在哪里?', content: 'lmem_* 表，经 seam 服务读写。' },
+            { key: 'a', header: '什么是归档规则?', content: '归档规则决定一条消息是否值得沉淀为长期条目。' },
+            { key: 'b', header: '如何修复误判?', content: 'repair 会按会话日志重建索引状态。' },
+            { key: 'c', header: '数据存在哪里?', content: 'entries 表，经数据服务读写。' },
           ]}
         />
       </div>
@@ -107,7 +107,7 @@ function ScrollAreaSection() {
 
 <ScrollArea style={{ height: 120 }}>…</ScrollArea>`}>
       <ScrollArea style={{ height: 120, width: 240, padding: 'var(--dsh-space-8)' }}>
-        {Array.from({ length: 12 }, (_, i) => <div key={i} style={{ padding: 'var(--dsh-space-4) 0' }}>记忆条目 #{i + 1}</div>)}
+        {Array.from({ length: 12 }, (_, i) => <div key={i} style={{ padding: 'var(--dsh-space-4) 0' }}>数据条目 #{i + 1}</div>)}
       </ScrollArea>
     </Demo>
   )
@@ -119,7 +119,7 @@ function TableSection() {
       <div style={{ width: 380 }}>
         <Table>
           <TableHeader>
-            <TableRow><TableHead>记忆</TableHead><TableHead>状态</TableHead><TableHead>更新时间</TableHead></TableRow>
+            <TableRow><TableHead>条目</TableHead><TableHead>状态</TableHead><TableHead>更新时间</TableHead></TableRow>
           </TableHeader>
           <TableBody>
             <TableRow><TableCell>用户偏好深色</TableCell><TableCell>已确认</TableCell><TableCell>11-04</TableCell></TableRow>
@@ -170,18 +170,18 @@ function ToggleSection() {
 }
 
 function ToggleGroupSection() {
-  const [value, setValue] = useState<string[]>(['memory'])
+  const [value, setValue] = useState<string[]>(['entries'])
   return (
     <Demo id="toggle-group" title="ToggleGroup" code={`import { ToggleGroup } from '../ui/toggle-group.tsx'
 
 <ToggleGroup type="multiple" value={value} onValueChange={setValue}
-  options={[{ value: 'memory', label: '记忆' }, { value: 'skills', label: '技能' }]} />`}>
+  options={[{ value: 'entries', label: '条目' }, { value: 'skills', label: '技能' }]} />`}>
       <ToggleGroup
         type="multiple"
         value={value}
         onValueChange={setValue}
         options={[
-          { value: 'memory', label: '记忆' },
+          { value: 'entries', label: '条目' },
           { value: 'skills', label: '技能' },
           { value: 'diary', label: '日记' },
         ]}
@@ -197,7 +197,7 @@ function ItemSection() {
         <Item>
           <ItemMedia><IconDatabaseOutlineRegular size={16} /></ItemMedia>
           <ItemContent>
-            <ItemTitle>记忆条目 #902</ItemTitle>
+            <ItemTitle>数据条目 #902</ItemTitle>
             <ItemDescription>用户偏好深色主题与简体中文回复。</ItemDescription>
           </ItemContent>
           <ItemActions><Tag tone="info">已确认</Tag></ItemActions>
@@ -221,9 +221,9 @@ function EmptySection() {
       <div style={{ width: 380 }}>
         <Empty>
           <EmptyMedia><IconDatabaseOutlineRegular size={28} /></EmptyMedia>
-          <EmptyTitle>还没有记忆</EmptyTitle>
-          <EmptyDescription>和助手多聊几句，记忆会自动沉淀在这里。</EmptyDescription>
-          <EmptyContent><button className="duc-button duc-button-outline duc-button-sm" type="button">了解记忆系统</button></EmptyContent>
+          <EmptyTitle>还没有条目</EmptyTitle>
+          <EmptyDescription>数据会自动归档在这里。</EmptyDescription>
+          <EmptyContent><button className="duc-button duc-button-outline duc-button-sm" type="button">了解归档规则</button></EmptyContent>
         </Empty>
       </div>
     </Demo>
@@ -234,11 +234,11 @@ function FieldSection() {
   return (
     <Demo id="field" title="Field" wide code={`import { Field } from '../ui/field.tsx'
 
-<Field name="title" label="标题" description="会显示在记忆列表">
+<Field name="title" label="标题" description="会显示在条目列表">
   <Input />
 </Field>`}>
       <div style={{ width: 280, display: 'flex', flexDirection: 'column', gap: 'var(--dsh-space-12)' }}>
-        <Field name="t1" label="标题" description="会显示在记忆列表">
+        <Field name="t1" label="标题" description="会显示在条目列表">
           <Input defaultValue="用户偏好" />
         </Field>
         <Field name="t2" label="保留天数" error="必须为 1 到 365 之间的整数">
@@ -264,19 +264,19 @@ function ButtonGroupSection() {
 }
 
 function SegmentedControlSection() {
-  const [value, setValue] = useState('memories')
+  const [value, setValue] = useState('entries')
   return (
     <Demo id="segmented-control" title="SegmentedControl" code={`import { SegmentedControl } from '../ui/segmented-control.tsx'
 
 <SegmentedControl value={value} onChange={setValue}
-  options={[{ value: 'memories', label: '记忆' }, …]} />`}>
+  options={[{ value: 'entries', label: '条目' }, …]} />`}>
       <SegmentedControl
         id="demo-seg"
         label="视图切换"
         value={value}
         onChange={setValue}
         options={[
-          { value: 'memories', label: '记忆' },
+          { value: 'entries', label: '条目' },
           { value: 'scenes', label: '场景' },
           { value: 'audit', label: '审计' },
         ]}
@@ -292,7 +292,7 @@ function SegmentedTabsSection() {
 
 <SegmentedTabs items={[…]} value={value} onChange={setValue} />`}>
       <SegmentedTabs
-        label="记忆过滤"
+        label="条目过滤"
         value={value}
         onChange={setValue}
         items={[
@@ -314,7 +314,7 @@ function BreadcrumbSection() {
           <BreadcrumbSeparator />
           <BreadcrumbItem><BreadcrumbLink href="#">知识库</BreadcrumbLink></BreadcrumbItem>
           <BreadcrumbSeparator />
-          <BreadcrumbItem><BreadcrumbPage>记忆面板</BreadcrumbPage></BreadcrumbItem>
+          <BreadcrumbItem><BreadcrumbPage>数据面板</BreadcrumbPage></BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
     </Demo>
@@ -353,10 +353,10 @@ function InlineEditorSection() {
   return (
     <Demo id="inline-editor" title="InlineEditor" wide code={`import { InlineEditor } from '../ui/inline-editor.tsx'
 
-<InlineEditor value={value} label="记忆内容" onChange={setValue}
+<InlineEditor value={value} label="条目内容" onChange={setValue}
   onSave={() => {}} onCancel={() => {}} />`}>
       <div style={{ width: 320 }}>
-        <InlineEditor value={value} label="记忆内容" onChange={setValue} onSave={() => {}} onCancel={() => {}} />
+        <InlineEditor value={value} label="条目内容" onChange={setValue} onSave={() => {}} onCancel={() => {}} />
       </div>
     </Demo>
   )
@@ -367,7 +367,7 @@ function DisclosureRowSection() {
   return (
     <Demo id="disclosure-row" title="DisclosureRow" wide code={`import { DisclosureRow } from '../ui/disclosure-row.tsx'
 
-<DisclosureRow icon={…} title="记忆条目" open={open} expandable
+<DisclosureRow icon={…} title="数据条目" open={open} expandable
   onToggle={() => setOpen(!open)}>
   {/* 内容走 children，展开收起才有动画（issue 015） */}
   这里是折叠区内容
@@ -375,7 +375,7 @@ function DisclosureRowSection() {
       <div style={{ width: 340 }}>
         <DisclosureRow
           icon={<IconDatabaseOutlineRegular size={14} />}
-          title="记忆条目 #902"
+          title="数据条目 #902"
           open={open}
           expandable
           onToggle={() => setOpen(!open)}
@@ -435,7 +435,7 @@ function DemoSidebarFooter() {
 
 function SidebarSection() {
   const [collapsed, setCollapsed] = useState(false)
-  const [nav, setNav] = useState('memories')
+  const [nav, setNav] = useState('entries')
   return (
     <Demo id="sidebar" title="Sidebar" wide code={`import { Sidebar, SidebarNav, useSidebarCollapsed } from '../ui/sidebar.tsx'
 
@@ -458,7 +458,7 @@ const collapsed = useSidebarCollapsed() ?? false`}>
             value={nav}
             onSelect={setNav}
             items={[
-              { value: 'memories', label: '记忆', icon: <IconDatabaseOutlineRegular size={15} />, badge: 12 },
+              { value: 'entries', label: '条目', icon: <IconDatabaseOutlineRegular size={15} />, badge: 12 },
               { value: 'skills', label: '技能', icon: <IconSearchOutlineRegular size={15} /> },
               { value: 'diary', label: '日记', icon: <IconFileOutlineRegular size={15} />, disabled: true },
             ]}

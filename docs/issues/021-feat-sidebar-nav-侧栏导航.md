@@ -27,7 +27,7 @@ shadcn sidebar 对应的是一整族（SidebarMenu / MenuItem / GroupLabel / Bad
 
 ```tsx
 <SidebarNav label="助手导航" collapsed={collapsed}
-  items={[{ value: 'memories', label: '记忆', icon: <…/>, badge: 12, disabled? }]}
+  items={[{ value: 'entries', label: '条目', icon: <…/>, badge: 12, disabled? }]}
   value={nav} onSelect={setNav} />
 // 分组：groups={[{ label: '工作区', items: [...] }, { items: [...] }]}
 ```

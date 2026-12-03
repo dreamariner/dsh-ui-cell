@@ -13,9 +13,9 @@ related: [038]
 
 # 039 · fix · select 弹层深色主题白底
 
-## 发现（dsh-notify 消费端 Windows 实测）
+## 发现（某消费端 Windows 实测）
 
-dsh-notify 的配置面板用本仓 select 做提示音下拉。Windows 深色主题下，收拢状态的
+某消费端的配置面板用本仓 select 做一个下拉。Windows 深色主题下，收拢状态的
 控件外观正常（token 化外衣在工作），**展开后的选项列表却是白底黑字**，与深色面板
 格格不入。macOS 上从未显形。
 

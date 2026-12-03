@@ -18,7 +18,7 @@ function SelectSection() {
           value={value}
           onChange={(event) => setValue(event.target.value)}
           options={[
-            { value: 'all', label: '全部记忆' },
+            { value: 'all', label: '全部条目' },
             { value: 'confirmed', label: '已确认' },
             { value: 'pending', label: '待确认' },
           ]}
@@ -36,8 +36,8 @@ const CASCADE_OPTIONS = [
 ]
 
 /**
- * 撞号演示数据（2026-12-03）：类目 id 与科目 id 各是自增序列，会撞。
- * 这里类目 3「教育」与科目 3「房租」同号 —— 单值 "3" 无法分辨是哪一层，
+ * 撞号演示数据（2026-12-03）：一级项 id 与子项 id 各是自增序列，会撞。
+ * 这里一级项 3「教育」与子项 3「房租」同号 —— 单值 "3" 无法分辨是哪一层，
  * 路径 ["3"] 与 ["1","3"] 则写明层级，零歧义。
  * 注意：级联下拉传单值会直接抛错（契约要求路径形态），所以下面全部传数组。
  */
@@ -62,7 +62,7 @@ function SelectCascadeSection() {
   const label = cascadeLabel(path, CASCADE_OPTIONS)
 
   return (
-    <Demo id="select-cascade" title="Select（级联子菜单）" code={`import { Select } from '../ui/select.tsx'
+    <Demo id="select-cascade" item="select" title="Select（级联子菜单）" code={`import { Select } from '../ui/select.tsx'
 
 // 一级项挂 children：鼠标悬停该项，子弹菜单贴着它的**右侧**展开（经典级联菜单）。
 // 级联下拉的 value **必须**用路径数组：['life'] = 选了一级项，['life','rent'] = 选子项。
@@ -94,7 +94,7 @@ function SelectCascadeSection() {
           悬停「生活」「教育」看子弹展开；把窗口压窄看子弹翻到左侧
         </div>
         <div style={{ fontSize: 12, color: 'var(--dsw-alias-label-secondary)', marginTop: 'var(--dsh-space-4)' }}>
-          撞号演示：类目 3「教育」与科目 3「房租」同号
+          撞号演示：一级项 3「教育」与子项 3「房租」同号
         </div>
         <Select
           value={collide}
@@ -124,11 +124,11 @@ function ComboboxSection() {
         <Combobox
           value={value}
           onValueChange={setValue}
-          placeholder="搜索记忆标签…"
+          placeholder="搜索条目标签…"
           options={[
             { value: 'dark', label: '深色主题偏好' },
             { value: 'chinese', label: '简体中文回复' },
-            { value: 'pilot', label: 'pilot 项目管理' },
+            { value: 'digest', label: '每周摘要' },
             { value: 'demo', label: '演示项目' },
           ]}
         />
@@ -258,8 +258,8 @@ function FormSection() {
             setSubmitted(new Date().toLocaleTimeString('zh-CN'))
           }}
         >
-          <Field name="f-title" label="记忆标题" description="提交期整表禁用（data-pending）">
-            <Input defaultValue="示例记忆" />
+          <Field name="f-title" label="条目标题" description="提交期整表禁用（data-pending）">
+            <Input defaultValue="示例条目" />
           </Field>
           <Button variant="primary" size="sm" type="submit">提交</Button>
         </Form>

@@ -4,7 +4,7 @@
 /** Selectable command text with keyboard access while horizontally overflowing. */
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { CommandText } from './command-text.tsx'
-//   <CommandText text="/memory search" label="命令" />
+//   <CommandText text="/entries search" label="命令" />
 //   props：text / label / className
 // ────────────────────────────────────────────────────────────────────────
 

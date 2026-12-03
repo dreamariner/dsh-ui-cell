@@ -12,7 +12,7 @@
 // 兼容性：onChange 保持原生事件形状（event.target.value），消费端 drop-in 无需改写；
 // value / options[].value / defaultValue 与原生 select 一致接受 number（内部按
 // DOM 语义归一为 string 匹配，event.target.value 恒为 string，2026-11-30 补，
-// ledger 迁移实证 number 选项是常态）；options 新增 disabled 字段（原生 option 的
+// 某消费端迁移实证 number 选项是常态）；options 新增 disabled 字段（原生 option 的
 // disabled 同义）。ref 指向触发按钮，focus() 等焦点操作可用；原生 select 的
 // .value 读取不再有意义。
 //
@@ -55,7 +55,7 @@ export type SelectValue = string | number
  *
  * 级联下拉（选项挂了 children）**必须**用这个形态；平铺下拉也可以用（等价于单值）。
  * 层级写死在值里，选择就没有不确定性：组件不需要猜「这个 id 是哪一层的」，
- * 一级项与子项 id 撞号（消费端两套自增序列各走各的，如类目 id 3 与科目 id 3 同号）
+ * 一级项与子项 id 撞号（消费端两套自增序列各走各的，如一级项 id 3 与子项 id 3 同号）
  * 也不会认错组。
  */
 export type SelectValuePath = readonly [SelectValue] | readonly [SelectValue, SelectValue]
@@ -178,8 +178,8 @@ function toPathTuple(path: readonly string[]): SelectValuePath {
  * · **级联下拉**（任一选项挂了非空 children）：`value` **必须是路径数组**。
  *   `['a']` 只认一级项 a，`['a','b']` 只认 a 下面的子项 b。层级由消费端声明，
  *   组件零猜测 —— 一级项与子项 id 撞号（消费端两套自增序列各走各的）也不会认错。
- *   传单值直接抛错：单值在级联里必然有歧义（`'3'` 可能是类目 3，也可能是某类目
- *   下的科目 3），猜哪一边都会在另一种用法下错到别的组，所以不允许。
+ *   传单值直接抛错：单值在级联里必然有歧义（`'3'` 可能是某个一级项 3，也可能是某个一级项
+ *   下的子项 3），猜哪一边都会在另一种用法下错到别的组，所以不允许。
  *
  * · **平铺下拉**（没有任何 children）：`value` 照旧传单值，与原生 select 一致。
  *   （也接受单元素路径数组，两者等价，等价于按一级项匹配。）

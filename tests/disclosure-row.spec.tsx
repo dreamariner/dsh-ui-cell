@@ -45,7 +45,7 @@ function renderRow(open: boolean): void {
   act(() => {
     root?.render(createElement(DisclosureRow, {
       icon: createElement('span', null, '图'),
-      title: '记忆条目 #902',
+      title: '数据条目 #902',
       open,
       expandable: true,
       onToggle: () => {},
@@ -87,7 +87,7 @@ describe('disclosure-row 展开收起的相位状态机', () => {
     act(() => {
       root?.render(createElement(DisclosureRow, {
         icon: createElement('span', null, '图'),
-        title: '记忆条目 #902',
+        title: '数据条目 #902',
         open: false,
         expandable: true,
         onToggle: () => {},
@@ -111,7 +111,7 @@ describe('disclosure-row 展开收起的相位状态机', () => {
     act(() => {
       root?.render(createElement(DisclosureRow, {
         icon: createElement('span', null, '图'),
-        title: '记忆条目 #902',
+        title: '数据条目 #902',
         open: false,
         expandable: true,
         onToggle: () => {},

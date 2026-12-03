@@ -17,7 +17,7 @@
 /** Text activity animation shared by a row and its nested text fragments. */
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { TextShimmer } from './text-shimmer.tsx'
-//   <TextShimmer active>正在生成记忆摘要…</TextShimmer>
+//   <TextShimmer active>正在生成条目摘要…</TextShimmer>
 //   props：children / active / className / contentClassName
 // ────────────────────────────────────────────────────────────────────────
 

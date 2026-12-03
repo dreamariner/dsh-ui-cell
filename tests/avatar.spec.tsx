@@ -72,8 +72,8 @@ describe('avatar 的回退文字按字数缩字号', () => {
   })
 
   it('超过 3 个字只取前 3 个（32px 头像放不下更多）', () => {
-    renderAvatar({ fallback: '记忆管理员', size: 32 })
-    expect(fallback()?.textContent).toBe('记忆管')
+    renderAvatar({ fallback: '条目管理员', size: 32 })
+    expect(fallback()?.textContent).toBe('条目管')
   })
 
   it('非文本回退（图标等）不截断，字号走默认档', () => {

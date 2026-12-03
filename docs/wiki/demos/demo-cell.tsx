@@ -13,17 +13,19 @@ export interface DemoSection {
   node: ReactNode
 }
 
-export function Demo({ id, title, code, wide, children }: {
+export function Demo({ id, title, code, wide, item, children }: {
   id: string
   title: string
   code: string
   wide?: boolean
+  /** 归属的 registry 条目名（缺省 = id）。变体 demo 用自己的锚点 id 时写它。 */
+  item?: string
   children: ReactNode
 }) {
   const desc = useMemo(() => {
-    const item = (registryJson as { items: { name: string; description: string }[] }).items.find((i) => i.name === id)
-    return item?.description ?? ''
-  }, [id])
+    const entries = (registryJson as { items: { name: string; description: string }[] }).items
+    return entries.find((i) => i.name === (item ?? id))?.description ?? ''
+  }, [id, item])
   return (
     <section id={id} className="demo-section">
       <h3>{title}</h3>

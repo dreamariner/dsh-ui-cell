@@ -7,7 +7,7 @@
 // 此前只有受控声明，演示与最简用法点条目下划线纹丝不动，像坏了。
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { NavigationMenu } from './navigation-menu.tsx'
-//   <NavigationMenu defaultCurrentId="memories" onNavigate={(id) => …}
+//   <NavigationMenu defaultCurrentId="entries" onNavigate={(id) => …}
 //   items={[{ id, label, current?, children? }]} />
 //   props：items / onNavigate / defaultCurrentId / className
 // ────────────────────────────────────────────────────────────────────────

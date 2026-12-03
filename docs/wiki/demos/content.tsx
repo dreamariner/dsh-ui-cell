@@ -13,7 +13,7 @@ function JsonTreeSection() {
   return (
     <Demo id="json-tree" title="JsonTree" wide code={`import { JsonTree } from '../ui/json-tree.tsx'
 
-<JsonTree data={payload} label="记忆条目" copyable expandTopLevel />`}>
+<JsonTree data={payload} label="数据条目" copyable expandTopLevel />`}>
       <div style={{ width: 420 }}>
         <JsonTree
           data={{
@@ -23,7 +23,7 @@ function JsonTreeSection() {
             meta: { source: 'session', confidence: 0.92 },
             note: '这是一段较长的字符串，用于演示 JSON 字符串的折叠与换行控制，展开后可以逐行查看。',
           }}
-          label="记忆条目"
+          label="数据条目"
           copyable
           expandTopLevel
           labels={{
@@ -46,7 +46,7 @@ function JsonBlockSection() {
 <JsonBlock label="工具入参" payload={payload} defaultOpen />`}>
       <div style={{ width: 420 }}>
         <JsonBlock
-          label="memory_search 入参"
+          label="entry_search 入参"
           payload={{ query: '深色主题', limit: 10, kind: 'semantic' }}
           defaultOpen
           truncatedLabel={(total) => '已截断，共 ' + total + ' 字符'}
@@ -79,8 +79,8 @@ function SearchBlockSection() {
           truncated={false}
           total={3}
           files={[
-            { path: 'src/boundary.ts', matches: [{ lineNumber: 42, line: 'export function runBoundaryFix(ctx) {' }, { lineNumber: 58, line: '  const seams = collectSeams(ctx)' }] },
-            { path: 'docs/issues/031.md', matches: [{ lineNumber: 7, line: '## 边界判定误判与手抄依赖' }] },
+            { path: 'src/repair.ts', matches: [{ lineNumber: 42, line: 'export function runRepair(ctx) {' }, { lineNumber: 58, line: '  const targets = collectTargets(ctx)' }] },
+            { path: 'docs/guide.md', matches: [{ lineNumber: 7, line: '## 归档判定与手抄依赖' }] },
           ]}
         />
       </div>
@@ -109,7 +109,7 @@ function CodeToolbarSection() {
           onCopy={() => { setCopied(true); window.setTimeout(() => setCopied(false), 1200) }}
           onWrap={() => setWrapped(!wrapped)}
         />
-        <pre style={{ margin: 0, padding: 'var(--dsh-space-8) var(--dsh-space-12)', background: 'var(--dsw-alias-bg-layer-2)', borderRadius: '0 0 var(--dsw-radius-md) var(--dsw-radius-md)', font: "12px/1.6 'SF Mono', Menlo, monospace", whiteSpace: wrapped ? 'pre-wrap' : 'pre', overflow: 'auto', color: 'var(--dsw-alias-label-primary)' }}>{'const seams = collectSeams(ctx)\nawait runBoundaryFix(seams)'}</pre>
+        <pre style={{ margin: 0, padding: 'var(--dsh-space-8) var(--dsh-space-12)', background: 'var(--dsw-alias-bg-layer-2)', borderRadius: '0 0 var(--dsw-radius-md) var(--dsw-radius-md)', font: "12px/1.6 'SF Mono', Menlo, monospace", whiteSpace: wrapped ? 'pre-wrap' : 'pre', overflow: 'auto', color: 'var(--dsw-alias-label-primary)' }}>{'const targets = collectTargets(ctx)\nawait runRepair(targets)'}</pre>
       </div>
     </Demo>
   )
@@ -155,7 +155,7 @@ function TerminalBlockSection() {
   return (
     <Demo id="terminal-block" title="TerminalBlock" wide code={`import { TerminalBlock } from '../ui/terminal-block.tsx'
 
-<TerminalBlock command="memory rebuild" cwd="/workspace/demo" exitCode={0}
+<TerminalBlock command="index rebuild" cwd="/workspace/demo" exitCode={0}
   output="…ANSI 彩色输出（ansi-lite 解析）" />`}>
       <div style={{ width: 440 }}>
         <TerminalBlock
@@ -175,10 +175,10 @@ function TerminalBlockSection() {
             expandAria: (hidden) => '展开 ' + hidden + ' 行',
             expand: (hidden) => '展开 ' + hidden + ' 行',
           }}
-          command="memory rebuild --index"
+          command="index rebuild --all"
           cwd="/workspace/demo"
           exitCode={0}
-          output={'\u001B[32m✓\u001B[0m 读取 902 条记忆\n\u001B[33m!\u001B[0m 3 条待确认已跳过\n\u001B[36m→\u001B[0m 索引重建完成，耗时 1.2s\n\u001B[1;34mdsh\u001B[0m> 就绪'}
+          output={'\u001B[32m✓\u001B[0m 读取 902 条条目\n\u001B[33m!\u001B[0m 3 条待确认已跳过\n\u001B[36m→\u001B[0m 索引重建完成，耗时 1.2s\n\u001B[1;34mdsh\u001B[0m> 就绪'}
         />
       </div>
     </Demo>
@@ -312,12 +312,12 @@ function CodeBlockSection() {
 
 /** 引用预览：原文截断 + 悬浮全文；rc.5 新增 summary 形态（可读摘要替代长结构化原文）。 */
 function QuotePreviewSection() {
-  const longText = 'const answer = await fetch("/api/memory/stream", { headers: { accept: "application/json" } }).then(r => r.json()).then(payload => payload.items.map(item => item.summary).join("\n"))'
+  const longText = 'const answer = await fetch("/api/entries/stream", { headers: { accept: "application/json" } }).then(r => r.json()).then(payload => payload.items.map(item => item.summary).join("\n"))'
   const summary = {
     label: '引用',
-    title: 'src/api/memory.ts',
+    title: 'src/api/entries.ts',
     detail: '第 42-58 行',
-    body: '拉取记忆流并把每条的摘要拼成一段文本。',
+    body: '拉取数据流并把每条的摘要拼成一段文本。',
   }
   return (
     <Demo id="quote-preview" title="QuotePreview" wide code={`import { QuotePreview } from '../ui/quote-preview.tsx'
@@ -326,7 +326,7 @@ function QuotePreviewSection() {
 
 {/* rc.5 新增：summary 形态 —— 原文太长时用可读摘要代替，悬浮看详情 */}
 <QuotePreview text={longText}
-  summary={{ label: '引用', title: 'src/api/memory.ts', detail: '第 42-58 行', body: '拉取记忆流并把每条的摘要拼成一段文本。' }} />`}>
+  summary={{ label: '引用', title: 'src/api/entries.ts', detail: '第 42-58 行', body: '拉取数据流并把每条的摘要拼成一段文本。' }} />`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--dsh-space-16)', alignItems: 'flex-start' }}>
         <div>
           <span style={{ fontSize: 12, color: 'var(--dsw-alias-label-tertiary)', marginRight: 'var(--dsh-space-8)' }}>原文：</span>

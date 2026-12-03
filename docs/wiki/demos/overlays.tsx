@@ -12,7 +12,7 @@ function ModalSection() {
   return (
     <Demo id="modal" title="Modal" code={`import { Modal } from '../ui/modal.tsx'
 
-<Modal open={open} title="删除记忆" closeLabel="关闭" onClose={() => setOpen(false)}>…</Modal>
+<Modal open={open} title="删除条目" closeLabel="关闭" onClose={() => setOpen(false)}>…</Modal>
 
 {/* rc.5 新增：tone='warning' —— 标题前加琥珀警告图标，标题与正文间距收紧 */}
 <Modal open={warnOpen} title="连接已断开" tone="warning" closeLabel="关闭" onClose={() => setWarnOpen(false)}>…</Modal>
@@ -20,8 +20,8 @@ function ModalSection() {
 {/* portal + 焦点陷阱 + Escape + 焦点归还；只有最上层拥有 Escape */}`}>
       <Button variant="primary" onClick={() => setOpen(true)}>打开模态</Button>
       <Button variant="outline" onClick={() => setWarnOpen(true)}>警告态模态</Button>
-      <Modal open={open} title="删除记忆" closeLabel="关闭" onClose={() => setOpen(false)}>
-        <p style={{ margin: 0, color: 'var(--dsw-alias-label-secondary)' }}>该操作会移除 1 条记忆，且不可撤销。</p>
+      <Modal open={open} title="删除条目" closeLabel="关闭" onClose={() => setOpen(false)}>
+        <p style={{ margin: 0, color: 'var(--dsw-alias-label-secondary)' }}>该操作会移除 1 条条目，且不可撤销。</p>
         <div style={{ display: 'flex', gap: 'var(--dsh-space-8)', justifyContent: 'flex-end', marginTop: 'var(--dsh-space-16)' }}>
           <button className="duc-button duc-button-ghost duc-button-sm" type="button" onClick={() => setOpen(false)}>取消</button>
           <button className="duc-button duc-button-primary duc-button-sm" type="button" onClick={() => setOpen(false)}>确认删除</button>
@@ -52,12 +52,12 @@ function RiskConfirmationSection() {
     <Demo id="risk-confirmation" title="RiskConfirmation" code={`import { RiskConfirmation } from '../ui/risk-confirmation.tsx'
 
 <RiskConfirmation open={open} acknowledged={ack} onAcknowledgedChange={setAck}
-  title="清空全部记忆" … />`}>
+  title="清空全部条目" … />`}>
       <Button variant="primary" onClick={() => { setAck(false); setOpen(true) }}>危险操作</Button>
       <RiskConfirmation
         open={open}
-        title="清空全部记忆"
-        description="将删除全部 902 条记忆，操作不可撤销。"
+        title="清空全部条目"
+        description="将删除全部 902 条条目，操作不可撤销。"
         acknowledgeLabel="我已了解后果，确认执行"
         cancelLabel="取消"
         closeLabel="关闭"
@@ -82,10 +82,10 @@ function TooltipSection() {
   return (
     <Demo id="tooltip" title="Tooltip" code={`import { Tooltip } from '../ui/tooltip.tsx'
 
-<Tooltip label="打开记忆面板" shortcutKeys={['⌘', 'M']} side="bottom">
+<Tooltip label="打开数据面板" shortcutKeys={['⌘', 'M']} side="bottom">
   <Button variant="toolbar">悬停我</Button>
 </Tooltip>`}>
-      <Tooltip label="打开记忆面板" shortcutKeys={['⌘', 'M']} side="bottom">
+      <Tooltip label="打开数据面板" shortcutKeys={['⌘', 'M']} side="bottom">
         <Button variant="toolbar">悬停我（带快捷键）</Button>
       </Tooltip>
       <Tooltip label={() => '函数标签也支持'} side="bottom">
@@ -105,7 +105,7 @@ function PopoverSection() {
         trigger={<Button variant="outline">点开浮层</Button>}
         content={
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--dsh-space-6)' }}>
-            <strong style={{ fontSize: 13 }}>记忆统计</strong>
+            <strong style={{ fontSize: 13 }}>条目统计</strong>
             <span style={{ fontSize: 12, color: 'var(--dsw-alias-label-secondary)' }}>902 条 · 3 条待确认</span>
           </div>
         }
@@ -154,7 +154,7 @@ function ToastSection() {
     <Demo id="toast" title="Toast" code={`import { Toast } from '../ui/toast.tsx'
 
 {toast !== undefined && <Toast text={toast} tone="success" onDone={() => setToast(undefined)} />}`}>
-      <Button variant="primary" onClick={() => setToast('记忆已保存（3 秒后自动消失）')}>触发轻通知</Button>
+      <Button variant="primary" onClick={() => setToast('条目已保存（3 秒后自动消失）')}>触发轻通知</Button>
       {toast !== undefined && <Toast text={toast} tone="success" onDone={() => setToast(undefined)} />}
     </Demo>
   )
@@ -242,7 +242,7 @@ function MenubarSection() {
 <Menubar entries={[{ id: 'file', label: '文件', items: […] }, …]} />`}>
       <Menubar
         entries={[
-          { id: 'file', label: '文件', items: [{ id: 'new', label: '新建记忆' }, { id: 'export', label: '导出' }] },
+          { id: 'file', label: '文件', items: [{ id: 'new', label: '新建条目' }, { id: 'export', label: '导出' }] },
           { id: 'edit', label: '编辑', items: [{ id: 'undo', label: '撤销', shortcut: { keys: ['⌘', 'Z'] } }] },
           { id: 'view', label: '视图', items: [{ id: 'dark', label: '切换暗色' }] },
         ]}
@@ -256,12 +256,12 @@ function NavigationMenuSection() {
   return (
     <Demo id="navigation-menu" title="NavigationMenu" wide code={`import { NavigationMenu } from '../ui/navigation-menu.tsx'
 
-<NavigationMenu defaultCurrentId="memories" onNavigate={(id) => …}
+<NavigationMenu defaultCurrentId="entries" onNavigate={(id) => …}
   items={[{ id, label, current?, children? }]} />`}>
       <NavigationMenu
-        defaultCurrentId="memories"
+        defaultCurrentId="entries"
         items={[
-          { id: 'memories', label: '记忆' },
+          { id: 'entries', label: '条目' },
           { id: 'scenes', label: '场景' },
           { id: 'more', label: '更多', children: [{ id: 'audit', label: '审计日志' }, { id: 'settings', label: '设置' }] },
         ]}

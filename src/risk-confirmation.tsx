@@ -5,7 +5,7 @@
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { RiskConfirmation } from './risk-confirmation.tsx'
 //   <RiskConfirmation open={open} acknowledged={ack} onAcknowledgedChange={setAck}
-//   title="清空全部记忆" … />
+//   title="清空全部条目" … />
 //   props：open / title / description / acknowledgeLabel / cancelLabel / closeLabel / confirmLabel / acknowledged / disabled / onAcknowledgedChange / onCancel / onConfirm
 // ────────────────────────────────────────────────────────────────────────
 

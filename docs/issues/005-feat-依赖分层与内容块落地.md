@@ -8,7 +8,7 @@ labels: [dsh-ui-cell, markdown, 依赖分层, shiki]
 created: 2026-11-06
 updated: 2026-11-06
 assignee: lin
-related: [004, dsh-ledger#002, dsh-pilot#002, media-platforms-center#001]
+related: [004]
 ---
 
 # 005 · 依赖分层与 markdown 家族落地
@@ -88,7 +88,7 @@ chunk 登记机制（那是宿主自建包才有的基础设施），第三方�
 
 消费端冒烟（`add` 9 个组件）时发现：`katex-css.ts` / `shiki-css.ts` 生成了，
 但**没有任何组件 tsx 引用它们**。消费端的样式注入模式是
-「显式 `import { styles }` 拼进 `<style>` 注入器」（见 dsh-ledger 的 `panel-css.ts`），
+「显式 `import { styles }` 拼进 `<style>` 注入器」（某消费端的 `panel-css.ts` 就是这个形态），
 而 raw 样式的类名表是空的、组件用不上它们 → 它们天然是**孤儿**：
 消费端不知道要拼，漏拼是**静默失败**（公式塌成一坨、代码高亮没颜色，零报错）。
 
@@ -130,7 +130,7 @@ DSH 官方自己锁 React 18（`ui-primitives` 依赖 `react: ^18.2.0`）所以�
   真能独立编译，含跨条目 css 引用与依赖交接）；**React 18 与 19 两版 `@types/react` 都验过**
 - 依赖交接实测：add 时报出 19 个缺失的 npm 包（shiki / katex / diff / anser / micromark 家族…），
   `--with-deps` 能正确写进消费端 `package.json`
-- **三仓回归**：media-platforms-center（1410 测试）/ dsh-pilot（72）/ dsh-ledger（65）全绿；
+- **消费端回归**：三个消费端仓的测试全绿（1410 / 72 / 65 例）；
   三仓只用原子件，与内容块层无交集。typecheck 报的 `import-guard.spec.ts` 的
   `isTypeOnly` 错误是**既存问题**（ts-morph 版本 API 差异，与本次改动无关）
 

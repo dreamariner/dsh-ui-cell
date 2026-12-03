@@ -12,7 +12,7 @@
 //   偏离登记在 registry 的 upstream 字段：DSH 升级 re-diff 时保留本仓这段。
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { DisclosureRow } from './disclosure-row.tsx'
-//   <DisclosureRow icon={…} title="记忆条目" open={open} expandable
+//   <DisclosureRow icon={…} title="数据条目" open={open} expandable
 //   onToggle={() => setOpen(!open)}>
 //   props：icon / title / open / expandable / onToggle / running / expandOnRowClick / previewChevron / keepContentWhenOpen / collapsedContent / headerAccessory / children / className / rowClassName / contentClassName / contentLayoutClassName / leadingClassName / chevronClassName / titleClassName
 // ────────────────────────────────────────────────────────────────────────

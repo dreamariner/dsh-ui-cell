@@ -64,28 +64,28 @@ describe('既有三组件行为不变（回归）', () => {
 
 describe('TrendChart 分组柱与折线', () => {
   const series = [
-    { name: '收入', values: [10, 20, 30], tone: 'success' as const },
-    { name: '支出', values: [5, 8, 12], tone: 'error' as const },
+    { name: '本期', values: [10, 20, 30], tone: 'success' as const },
+    { name: '同期', values: [5, 8, 12], tone: 'error' as const },
   ]
 
   it('逐类目 series.length 根柱；title 汇总折线与柱读数', () => {
     render(createElement(TrendChart, {
       labels: LABELS, series,
-      line: { name: '存钱净结余', values: [100, 110, 120] },
+      line: { name: '净差', values: [100, 110, 120] },
     }))
     const slots = container!.querySelectorAll('[title]')
     expect(slots).toHaveLength(3)
     for (const slot of slots) {
-      // 每类目两根柱（收入 / 支出）
+      // 每类目两根柱（本期 / 同期）
       expect(slot.children[0]!.childElementCount).toBe(2)
     }
-    expect(slots[0].getAttribute('title')).toBe('2025-12: 存钱净结余 100 / 收入 10 / 支出 5')
+    expect(slots[0].getAttribute('title')).toBe('2025-12: 净差 100 / 本期 10 / 同期 5')
   })
 
   it('折线点位落在类目槽中心：x = (i + 0.5) / n × 100', () => {
     render(createElement(TrendChart, {
       labels: LABELS, series,
-      line: { name: '存钱净结余', values: [100, 110, 120] },
+      line: { name: '净差', values: [100, 110, 120] },
     }))
     const points = container!.querySelector('polyline')!.getAttribute('points')!.split(' ')
     expect(points).toHaveLength(3)
@@ -98,7 +98,7 @@ describe('TrendChart 分组柱与折线', () => {
   it('highlightIndex：柱槽与刻度联动标记，折线打点出现', () => {
     render(createElement(TrendChart, {
       labels: LABELS, series,
-      line: { name: '存钱净结余', values: [100, 110, 120] },
+      line: { name: '净差', values: [100, 110, 120] },
       highlightIndex: 2,
     }))
     const highlighted = container!.querySelectorAll('[data-highlight]')
@@ -112,7 +112,7 @@ describe('TrendChart 分组柱与折线', () => {
   it('无高亮时无 data-highlight、无打点', () => {
     render(createElement(TrendChart, {
       labels: LABELS, series,
-      line: { name: '存钱净结余', values: [100, 110, 120] },
+      line: { name: '净差', values: [100, 110, 120] },
     }))
     expect(container!.querySelectorAll('[data-highlight]')).toHaveLength(0)
     expect(container!.querySelectorAll('span[style*="left"]')).toHaveLength(0)
@@ -121,23 +121,23 @@ describe('TrendChart 分组柱与折线', () => {
   it('图例：多序列 + 折线默认出现，showLegend=false 可关', () => {
     render(createElement(TrendChart, {
       labels: LABELS, series,
-      line: { name: '存钱净结余', values: [100, 110, 120] },
+      line: { name: '净差', values: [100, 110, 120] },
     }))
     const text = container!.textContent!
-    expect(text).toContain('收入')
-    expect(text).toContain('支出')
-    expect(text).toContain('存钱净结余')
+    expect(text).toContain('本期')
+    expect(text).toContain('同期')
+    expect(text).toContain('净差')
 
     render(createElement(TrendChart, {
       labels: LABELS, series, showLegend: false,
-      line: { name: '存钱净结余', values: [100, 110, 120] },
+      line: { name: '净差', values: [100, 110, 120] },
     }))
-    expect(container!.textContent).not.toContain('存钱净结余')
+    expect(container!.textContent).not.toContain('净差')
   })
 
   it('单序列柱不带折线时不显示图例（无信息可图例）', () => {
-    render(createElement(TrendChart, { labels: LABELS, series: [{ name: '支出', values: [1, 2, 3] }] }))
-    expect(container!.textContent).not.toContain('支出')
+    render(createElement(TrendChart, { labels: LABELS, series: [{ name: '同期', values: [1, 2, 3] }] }))
+    expect(container!.textContent).not.toContain('同期')
   })
 
   it('空 labels / 空序列不炸，role=img 仍在', () => {
@@ -145,8 +145,8 @@ describe('TrendChart 分组柱与折线', () => {
     expect(container!.querySelector('[role="img"]')).not.toBeNull()
     expect(container!.querySelectorAll('[title]')).toHaveLength(0)
     // 短序列：values 比 labels 短按 0 补
-    render(createElement(TrendChart, { labels: LABELS, series: [{ name: '支出', values: [4] }] }))
+    render(createElement(TrendChart, { labels: LABELS, series: [{ name: '同期', values: [4] }] }))
     const slots = container!.querySelectorAll('[title]')
-    expect(slots[1]!.getAttribute('title')).toBe('2026-01: 支出 0')
+    expect(slots[1]!.getAttribute('title')).toBe('2026-01: 同期 0')
   })
 })

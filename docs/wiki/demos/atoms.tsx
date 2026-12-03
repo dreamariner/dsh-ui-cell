@@ -40,10 +40,10 @@ function InputSection() {
   return (
     <Demo id="input" title="Input" code={`import { Input } from '../ui/input.tsx'
 
-<Input value={text} onChange={(event) => setText(event.target.value)} placeholder="搜索记忆…" />
+<Input value={text} onChange={(event) => setText(event.target.value)} placeholder="搜索条目…" />
 <Input value={text} onChange={(event) => setText(event.target.value)} icon={<IconSearchOutlineRegular size={13} />} />`}>
       <div style={{ width: 220 }}>
-        <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="搜索记忆…" />
+        <Input value={text} onChange={(event) => setText(event.target.value)} placeholder="搜索条目…" />
         <div style={{ height: 8 }} />
         <Input value={text} onChange={(event) => setText(event.target.value)} icon={<IconSearchOutlineRegular size={13} />} placeholder="带前导图标" />
       </div>
@@ -169,7 +169,7 @@ function CheckboxSection() {
 <Checkbox checked={a} onChange={setA} label="启用自动整理" />`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--dsh-space-8)' }}>
         <Checkbox checked={a} onChange={setA} label="启用自动整理" />
-        <Checkbox checked={b} onChange={setB} label="包含已归档记忆" />
+        <Checkbox checked={b} onChange={setB} label="包含已归档条目" />
       </div>
     </Demo>
   )
@@ -180,8 +180,8 @@ function SwitchSection() {
   return (
     <Demo id="switch" title="Switch" code={`import { Switch } from '../ui/switch.tsx'
 
-<Switch checked={on} onChange={setOn} label="自动记忆" />`}>
-      <Switch checked={on} onChange={setOn} label="自动记忆" />
+<Switch checked={on} onChange={setOn} label="自动归档" />`}>
+      <Switch checked={on} onChange={setOn} label="自动归档" />
       <Switch checked={!on} onChange={(v) => setOn(!v)} label="反向示例" />
     </Demo>
   )
@@ -223,8 +223,8 @@ function CommandTextSection() {
   return (
     <Demo id="command-text" title="CommandText" code={`import { CommandText } from '../ui/command-text.tsx'
 
-<CommandText text="/memory search" label="命令" />`}>
-      <CommandText text="/memory search" label="命令" />
+<CommandText text="/entries search" label="命令" />`}>
+      <CommandText text="/entries search" label="命令" />
     </Demo>
   )
 }
@@ -243,7 +243,7 @@ function TextShimmerSection() {
   return (
     <Demo id="text-shimmer" title="TextShimmer" code={`import { TextShimmer } from '../ui/text-shimmer.tsx'
 
-<TextShimmer active>正在生成记忆摘要…</TextShimmer>`}>
+<TextShimmer active>正在生成条目摘要…</TextShimmer>`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--dsh-space-8)' }}>
         {/* 微光层是「文字色的一份半透明副本」压在真文字上：默认 token 是文字色 30% 的透明黑，
             压在深色正文上等于同色叠加，看不出扫描带。DSH 应用里的跑动状态就是重新定义
@@ -254,7 +254,7 @@ function TextShimmerSection() {
             扫描带（shimmer 色改成高对比的浅灰，带子扫过时字明显变亮）
           </div>
           <div style={{ '--dsw-alias-label-shimmer': 'var(--dsw-alias-label-caption)' } as CSSProperties}>
-            <TextShimmer active>正在生成记忆摘要，请稍候…</TextShimmer>
+            <TextShimmer active>正在生成条目摘要，请稍候…</TextShimmer>
           </div>
         </div>
         <div>
@@ -262,7 +262,7 @@ function TextShimmerSection() {
             默认 token（正文色上几乎看不出在动）
           </div>
           <div>
-            <TextShimmer active>正在生成记忆摘要，请稍候…</TextShimmer>
+            <TextShimmer active>正在生成条目摘要，请稍候…</TextShimmer>
           </div>
         </div>
         <div>
@@ -270,7 +270,7 @@ function TextShimmerSection() {
             静置态（无动画）
           </div>
           <div>
-            <TextShimmer>正在生成记忆摘要，请稍候…</TextShimmer>
+            <TextShimmer>正在生成条目摘要，请稍候…</TextShimmer>
           </div>
         </div>
         <p style={{ margin: 0, fontSize: 12, lineHeight: 1.8, color: 'var(--dsw-alias-label-tertiary)' }}>
@@ -353,9 +353,9 @@ function LabelSection() {
   return (
     <Demo id="label" title="Label" code={`import { Label } from '../ui/label.tsx'
 
-<Label htmlFor="demo-input">记忆标题</Label>`}>
+<Label htmlFor="demo-input">条目标题</Label>`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--dsh-space-4)', width: 220 }}>
-        <Label htmlFor="demo-input">记忆标题</Label>
+        <Label htmlFor="demo-input">条目标题</Label>
         <Input id="demo-input" placeholder="输入…" />
       </div>
     </Demo>

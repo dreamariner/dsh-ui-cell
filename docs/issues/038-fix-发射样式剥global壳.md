@@ -39,8 +39,8 @@ related: [005, 036]
 | markdown-text | 11 | katex 展示、表格宽屏钩子（`.md-table-wide`）、代码块类名钩子 |
 | code-block / read-block / web-block / quote-preview / detail-document | 3 + 1 + 3 + 1 + 1 | shiki 行 span、宿主钩子 |
 
-对 5 个消费仓的直接影响：mpc 与 dsh-image-design 的 tooltip（各 1 条）、
-dsh-image-design 的 menu / menu-group（2 条）。
+对 5 个消费仓的直接影响：两个消费端的 tooltip（各 1 条）、
+其中一个消费端的 menu / menu-group（2 条）。
 
 ## 修法
 

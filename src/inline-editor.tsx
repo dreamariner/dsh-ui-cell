@@ -4,7 +4,7 @@
 /** Multi-line inline editor for short saved-on-Enter drafts such as queued messages and goals. */
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { InlineEditor } from './inline-editor.tsx'
-//   <InlineEditor value={value} label="记忆内容" onChange={setValue}
+//   <InlineEditor value={value} label="条目内容" onChange={setValue}
 //   onSave={() => {}} onCancel={() => {}} />
 //   props：value / label / onChange / onSave / onCancel / className
 // ────────────────────────────────────────────────────────────────────────

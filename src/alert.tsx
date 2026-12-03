@@ -3,7 +3,7 @@
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { Alert, AlertTitle, AlertDescription } from './alert.tsx'
 //   <Alert variant="warning" icon={<IconWarningOutlineRegular size={15} />}>
-//   <AlertTitle>记忆写入被跳过</AlertTitle>
+//   <AlertTitle>条目写入被跳过</AlertTitle>
 // ────────────────────────────────────────────────────────────────────────
 
 import { forwardRef, type ReactNode } from 'react'

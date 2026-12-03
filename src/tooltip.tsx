@@ -4,7 +4,7 @@
 /** Anchor-preserving tooltips; an optional body portal escapes clipping containers and stacking contexts that cap the bubble's z-index. */
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { Tooltip } from './tooltip.tsx'
-//   <Tooltip label="打开记忆面板" shortcutKeys={['⌘', 'M']} side="bottom">
+//   <Tooltip label="打开数据面板" shortcutKeys={['⌘', 'M']} side="bottom">
 //   <Button variant="toolbar">悬停我</Button>
 //   props：ref / onPointerEnter / onPointerLeave / onPointerDown / onClick / onFocus / onBlur / useEffect / useDismissOnOutsidePointer / return
 // ────────────────────────────────────────────────────────────────────────

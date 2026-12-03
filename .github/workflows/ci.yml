@@ -3,7 +3,7 @@
 # 三个 job：
 #   1. guardrails        : pnpm typecheck + pnpm test（本仓 157 条护栏的主体）
 #   2. build             : tsdown 产物 + npm 包的发布面清单
-#   3. upstream-fidelity : 克隆公开上游的基线 tag，逐件核对保真 + token 清单 + 站点新鲜度
+#   3. upstream-fidelity : 克隆公开上游的基线 tag，逐件核对保真 + token 清单
 #
 # 为什么要有第 3 个 job：上游保真的三条纪律（token 清单与上游逐字节一致、
 # 逐件内容与上游一致或已登记偏离、文档站是最新构建）此前**只能在本机跑**

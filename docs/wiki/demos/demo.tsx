@@ -43,7 +43,7 @@ npx dsh-ui-cell add button input tag --to packages/my-plugin`}</pre>
           <div style={{ fontSize: 12, color: 'var(--dsw-alias-label-secondary)', marginBottom: 'var(--dsh-space-6)' }}>② 在面板里使用组件</div>
           <pre className="demo-code">{`import { Button } from '../ui/button.tsx'
 
-<Button variant="primary" onClick={save}>保存记忆</Button>`}</pre>
+<Button variant="primary" onClick={save}>保存条目</Button>`}</pre>
         </div>
         <div>
           <div style={{ fontSize: 12, color: 'var(--dsw-alias-label-secondary)', marginBottom: 'var(--dsh-space-6)' }}>③ 把组件样式拼进插件已有的 style 注入器（panel-css 模式）</div>

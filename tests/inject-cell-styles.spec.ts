@@ -58,11 +58,11 @@ describe('injectCellStyles 分块去重与引用计数（issue 044）', () => {
   it('异文（前缀化组件块）各自计数互不干扰，卸载清干净自己的', () => {
     const doc = freshDoc()
     const foundation = ':root { --dsh-space-2: 2px; }'
-    const notify = '.notify-select-trigger { color: red }'
+    const pluginB = '.plugin-b-select-trigger { color: red }'
     const disposeFoundation = injectCellStyles(doc, [foundation])
-    const disposeNotify = injectCellStyles(doc, [notify])
-    disposeNotify() // notify 卸载：自己的块没了
-    expect(injectedStyles(doc)).toEqual([foundation]) // foundation 与 notify 无关
+    const disposePluginB = injectCellStyles(doc, [pluginB])
+    disposePluginB() // 插件 B 卸载：自己的块没了
+    expect(injectedStyles(doc)).toEqual([foundation]) // foundation 与插件 B 无关
     disposeFoundation() // foundation 最后一个使用方卸载
     expect(injectedStyles(doc)).toEqual([])
   })

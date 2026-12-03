@@ -20,7 +20,7 @@ related: [021]
 ## 根因
 
 下划线此前**只有受控声明**：per-item `current: true`，组件自己不跟踪点击。
-演示把 `current: true` 写死在「记忆」上 → 点「场景」只回调 `onNavigate`，
+演示把 `current: true` 写死在「条目」上 → 点「场景」只回调 `onNavigate`，
 没有任何人更新声明 → 下划线纹丝不动。最简用法（占位链接 + 想点谁亮谁）完全走不通，
 像坏了。
 
@@ -31,7 +31,7 @@ related: [021]
 
 | 模式 | 用法 | 下划线归属 |
 |---|---|---|
-| **非受控** | `defaultCurrentId="memories"` | 点击条目**自迁移**（组件内部状态）|
+| **非受控** | `defaultCurrentId="entries"` | 点击条目**自迁移**（组件内部状态）|
 | **受控** | 任一条目声明 `current: true` | 以声明为准，点击只回调 `onNavigate`（路由是真相的消费端用这个）|
 
 细节：
@@ -44,7 +44,7 @@ related: [021]
 
 ## 演示
 
-改为 `defaultCurrentId="memories"` + 无声明的条目，点「场景」下划线迁移可看；
+改为 `defaultCurrentId="entries"` + 无声明的条目，点「场景」下划线迁移可看；
 说明段写清双模式取舍。
 
 ## 护栏
@@ -59,7 +59,7 @@ related: [021]
 ## 结果
 
 `pnpm test` 143 通过 1 跳过（含新增 6 例）、`pnpm typecheck` 绿、文档站已重建（1933 KB）。
-DOM 实测：点「场景」前 `data-current` 在记忆、之后在场景，`::after` 品牌色 ✓。
+DOM 实测：点「场景」前 `data-current` 在条目、之后在场景，`::after` 品牌色 ✓。
 
 ## 待办
 

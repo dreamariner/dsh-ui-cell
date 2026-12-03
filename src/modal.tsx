@@ -3,7 +3,7 @@
 // 行为保真：portal 渲染、Escape 关闭、焦点陷阱与焦点归还、mask 点击关闭、aria-modal 语义。
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { Modal } from './modal.tsx'
-//   <Modal open={open} title="删除记忆" closeLabel="关闭" onClose={() => setOpen(false)}>…</Modal>
+//   <Modal open={open} title="删除条目" closeLabel="关闭" onClose={() => setOpen(false)}>…</Modal>
 //   <Modal open={warnOpen} title="连接已断开" tone="warning" closeLabel="关闭" onClose={() => setWarnOpen(false)}>…</Modal>
 //   props：open / onClose / title / tone / description / children / footer / className / contentClassName / shortcutModal / onKeyDownCapture / backdropBlur
 // ────────────────────────────────────────────────────────────────────────

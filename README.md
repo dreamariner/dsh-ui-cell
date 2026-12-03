@@ -100,7 +100,7 @@ dsh-ui-cell add <component...> --to <pluginDir> [--prefix duc-] [--force]
 - `cli/` — `add` 实现（复制 + 前缀化[组件名段] + keyframes 改名 + CSS→TS 转换 + 依赖闭包解析 + 基础层带入 + 依赖分层交接[tier/npmDependencies/rawStyles 原样注入]）
 - `docs/wiki/` — 组件 Wiki（新手教程 + token 纪律 + 依赖分层 + 间距与动效规范 + **DSH 升级 SOP** + 文档站源）。站点产物 `index.html` 不入库，由 `pages.yml` 在 CI 里构建部署到 GitHub Pages；本地预览 `DSH_CHECKOUT=<checkout> pnpm docs:build` 生成后打开
 - `docs/upstream-deviations.json` — 与上游的已登记偏离清单（每条带理由；CI 靠它区分「有意偏离」与「没跟上」）
-- `.github/workflows/ci.yml` — CI 三个 job：护栏测试、构建与发布面清单、上游保真核对（克隆公开上游的基线 tag 逐件比对 + 文档站新鲜度）
+- `.github/workflows/ci.yml` — CI 三个 job：护栏测试、构建与发布面清单、上游保真核对（克隆公开上游的基线 tag 逐件比对）；文档站由 `.github/workflows/pages.yml` 在 CI 里构建部署
 - `tests/` — 自守护栏：`registry.spec.ts`（registry 一致性 + token 纪律 + 存在性 + 命名空间唯一性 + 依赖闭包 + 分层交接 + 间距动效规范）与 `markdown.spec.tsx`（内容块渲染回归）
 - `AGENTS.md` — 定位与红线（改本仓前先读）
 - `skills/dsh-ui-cell/SKILL.md` — Agent 接入手册（随 npm 包分发；消费端拷进插件的 `.agents/skills/`），`references/spacing-motion.md` 是写自有组件时的间距与动效规则

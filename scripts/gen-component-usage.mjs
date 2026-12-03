@@ -37,6 +37,11 @@ const DEMO_GROUPS = [
 /**
  * 从 demo 源里抽出每个 `<Demo id= title= code={`…`}>` 的 id / title / code。
  * code 是模板字符串，里面可能有 `${}` 插值（要跳过），所以手写扫描而不是正则硬怼。
+ *
+ * `item="<registry 条目名>"` 是可选的**归属声明**（2026-12-03 起）：同一组件的变体
+ * demo（如同一个 select 的「级联子菜单」演示）要有自己的锚点 id（站点侧栏与
+ * `<section id>` 不能撞号），但它仍属于 registry 里的那个条目。写了 `item` 就按它
+ * 查 registry，于是变体 demo 也能进本速查、站点上也能显示该条目的说明。
  */
 function extractDemos(source) {
   const out = []
@@ -46,6 +51,7 @@ function extractDemos(source) {
     if (at < 0) break
     const idMatch = source.slice(at, at + 400).match(/\bid="([^"]+)"/)
     const titleMatch = source.slice(at, at + 400).match(/\btitle="([^"]+)"/)
+    const itemMatch = source.slice(at, at + 400).match(/\bitem="([^"]+)"/)
     const codeStart = source.indexOf('code={`', at)
     if (idMatch && titleMatch && codeStart > 0 && codeStart < at + 1200) {
       // 扫到模板字符串的结束（跳过 ${ } 里的插值）
@@ -61,6 +67,7 @@ function extractDemos(source) {
       out.push({
         id: idMatch[1],
         title: titleMatch[1],
+        item: itemMatch?.[1],
         code: source.slice(codeStart + 'code={`'.length, i),
       })
       cursor = i
@@ -191,10 +198,13 @@ for (const [file, group] of DEMO_GROUPS) {
   const abs = join(DEMOS, file)
   if (!existsSync(abs)) continue
   for (const demo of extractDemos(readFileSync(abs, 'utf8'))) {
-    const item = itemsByName.get(demo.id)
+    const item = itemsByName.get(demo.item ?? demo.id)
     if (!item) continue
     const tsx = mainTsxOf(item)
     if (!tsx) continue
+    // 源文件头的用法块只放**主 demo**（第一个）：变体 demo（写了 item 的那些）
+    // 进速查与站点，但不覆盖源文件头，否则主用法会被变体挤掉。
+    if (usageBlocks.has(tsx)) continue
     const props = extractPropNames(readFileSync(tsx, 'utf8'))
     const example = usageExample(demo.code, basename(tsx))
     usageBlocks.set(tsx, buildUsageBlock(example, props))
@@ -236,7 +246,7 @@ for (const [file, group] of DEMO_GROUPS) {
   const demos = extractDemos(readFileSync(abs, 'utf8'))
   const entries = []
   for (const demo of demos) {
-    const item = itemsByName.get(demo.id)
+    const item = itemsByName.get(demo.item ?? demo.id)
     if (!item) continue
     const tsx = mainTsxOf(item)
     const props = tsx ? extractPropNames(readFileSync(tsx, 'utf8')) : []
@@ -278,7 +288,7 @@ const covered = new Set()
 for (const [file] of DEMO_GROUPS) {
   const abs = join(DEMOS, file)
   if (!existsSync(abs)) continue
-  for (const demo of extractDemos(readFileSync(abs, 'utf8'))) covered.add(demo.id)
+  for (const demo of extractDemos(readFileSync(abs, 'utf8'))) covered.add(demo.item ?? demo.id)
 }
 const missing = registry.items
   .filter(i => i.status === 'ready' && !covered.has(i.name))

@@ -17,7 +17,7 @@ related: [039]
 
 issue 039 判定「Chromium 自绘弹层只认 select 的 used `color-scheme`」，在 `src/select.css`
 声明 `color-scheme: light` / `body[data-ds-dark-theme] color-scheme: dark` 后按 done 收档
-（2026-11-28）。消费端（dsh-notify 配置面板）重新 `add --force select` 后，Windows 深色
+（2026-11-28）。消费端（某插件的配置面板）重新 `add --force select` 后，Windows 深色
 主题下**展开列表仍是白底**，说明 039 的根因判断不成立。
 
 ## 真因（2026-11-29 复核）
@@ -68,4 +68,4 @@ CSS 够不到容器。它的配色来自两处，都跟 `color-scheme` 无关：
 - 2026-11-29 17:20  lin  复核真因（弹层取 select 自身背景，color-scheme 不是决定项）；
   改 select.css 并同步到消费端；宿主侧构建与测试通过。真机待验
 - 2026-11-29 17:24  lin  真机验收通过（Windows 深色）：展开列表深底浅字，缺陷修复；
-  消费端 dsh-notify 重新复制并提交
+  消费端重新复制并提交

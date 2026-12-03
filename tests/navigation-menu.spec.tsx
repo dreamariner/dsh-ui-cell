@@ -22,7 +22,7 @@ let root: Root | undefined
 let container: HTMLDivElement | undefined
 
 const ITEMS = [
-  { id: 'memories', label: '记忆' },
+  { id: 'entries', label: '条目' },
   { id: 'scenes', label: '场景' },
 ]
 
@@ -61,8 +61,8 @@ afterEach(() => {
 describe('navigation-menu 的当前指示契约', () => {
   it('非受控：defaultCurrentId 起步，点击条目下划线自迁移并回调', () => {
     let navigated: string | undefined
-    renderNav({ defaultCurrentId: 'memories', onNavigate: (id: string) => { navigated = id } })
-    expect(currentLabel()).toBe('记忆')
+    renderNav({ defaultCurrentId: 'entries', onNavigate: (id: string) => { navigated = id } })
+    expect(currentLabel()).toBe('条目')
     click('场景')
     expect(currentLabel()).toBe('场景')
     expect(navigated).toBe('scenes')
@@ -79,19 +79,19 @@ describe('navigation-menu 的当前指示契约', () => {
     let navigated: string | undefined
     renderNav({
       onNavigate: (id: string) => { navigated = id },
-      items: [{ id: 'memories', label: '记忆', current: true }, { id: 'scenes', label: '场景' }],
+      items: [{ id: 'entries', label: '条目', current: true }, { id: 'scenes', label: '场景' }],
     })
     click('场景')
-    expect(currentLabel()).toBe('记忆')
+    expect(currentLabel()).toBe('条目')
     expect(navigated).toBe('scenes')
   })
 
   it('子菜单选中不迁移父项下划线（子项 id 不在顶层条目里）', () => {
     let navigated: string | undefined
     renderNav({
-      defaultCurrentId: 'memories',
+      defaultCurrentId: 'entries',
       onNavigate: (id: string) => { navigated = id },
-      items: [{ id: 'memories', label: '记忆' }, { id: 'more', label: '更多', children: [{ id: 'audit', label: '审计日志' }] }],
+      items: [{ id: 'entries', label: '条目' }, { id: 'more', label: '更多', children: [{ id: 'audit', label: '审计日志' }] }],
     })
     // 先点「更多」开菜单（子项渲染在 body 级 portal 里），再点子项
     click('更多')
@@ -101,12 +101,12 @@ describe('navigation-menu 的当前指示契约', () => {
       entry?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
     })
     expect(navigated).toBe('audit')
-    expect(currentLabel()).toBe('记忆')
+    expect(currentLabel()).toBe('条目')
   })
 
   it('aria-current 跟随下划线（链接语义）', () => {
-    renderNav({ defaultCurrentId: 'memories' })
-    expect(item('记忆').getAttribute('aria-current')).toBe('page')
+    renderNav({ defaultCurrentId: 'entries' })
+    expect(item('条目').getAttribute('aria-current')).toBe('page')
     expect(item('场景').getAttribute('aria-current')).toBeNull()
   })
 })

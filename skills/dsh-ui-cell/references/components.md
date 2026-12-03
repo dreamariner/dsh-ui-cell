@@ -38,7 +38,7 @@ props：`variant` / `size` / `icon` / `className` / `children`
 ```tsx
 import { Input } from '../ui/input.tsx'
 
-<Input value={text} onChange={(event) => setText(event.target.value)} placeholder="搜索记忆…" />
+<Input value={text} onChange={(event) => setText(event.target.value)} placeholder="搜索条目…" />
 <Input value={text} onChange={(event) => setText(event.target.value)} icon={<IconSearchOutlineRegular size={13} />} />
 ```
 
@@ -115,7 +115,7 @@ props：`checked` / `onChange` / `label` / `disabled` / `title` / `className` / 
 ```tsx
 import { Switch } from '../ui/switch.tsx'
 
-<Switch checked={on} onChange={setOn} label="自动记忆" />
+<Switch checked={on} onChange={setOn} label="自动归档" />
 ```
 
 props：`checked` / `onChange` / `label` / `disabled` / `title` / `className`
@@ -151,7 +151,7 @@ import { ShortcutKeys } from '../ui/shortcut-keys.tsx'
 ```tsx
 import { CommandText } from '../ui/command-text.tsx'
 
-<CommandText text="/memory search" label="命令" />
+<CommandText text="/entries search" label="命令" />
 ```
 
 props：`text` / `label` / `className`
@@ -175,7 +175,7 @@ props：`path`
 ```tsx
 import { TextShimmer } from '../ui/text-shimmer.tsx'
 
-<TextShimmer active>正在生成记忆摘要…</TextShimmer>
+<TextShimmer active>正在生成条目摘要…</TextShimmer>
 ```
 
 props：`children` / `active` / `className` / `contentClassName`
@@ -221,7 +221,7 @@ import { Avatar } from '../ui/avatar.tsx'
 ```tsx
 import { Label } from '../ui/label.tsx'
 
-<Label htmlFor="demo-input">记忆标题</Label>
+<Label htmlFor="demo-input">条目标题</Label>
 ```
 
 
@@ -281,7 +281,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Alert, AlertTitle, AlertDescription } from '../ui/alert.tsx'
 
 <Alert variant="warning" icon={<IconWarningOutlineRegular size={15} />}>
-  <AlertTitle>记忆写入被跳过</AlertTitle>
+  <AlertTitle>条目写入被跳过</AlertTitle>
   <AlertDescription>该会话处于只读模式。</AlertDescription>
 </Alert>
 ```
@@ -364,7 +364,7 @@ import { Toggle } from '../ui/toggle.tsx'
 import { ToggleGroup } from '../ui/toggle-group.tsx'
 
 <ToggleGroup type="multiple" value={value} onValueChange={setValue}
-  options={[{ value: 'memory', label: '记忆' }, { value: 'skills', label: '技能' }]} />
+  options={[{ value: 'entries', label: '条目' }, { value: 'skills', label: '技能' }]} />
 ```
 
 
@@ -393,7 +393,7 @@ import { Empty, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent } from '.
 ```tsx
 import { Field } from '../ui/field.tsx'
 
-<Field name="title" label="标题" description="会显示在记忆列表">
+<Field name="title" label="标题" description="会显示在条目列表">
   <Input />
 </Field>
 ```
@@ -418,7 +418,7 @@ import { ButtonGroup } from '../ui/button-group.tsx'
 import { SegmentedControl } from '../ui/segmented-control.tsx'
 
 <SegmentedControl value={value} onChange={setValue}
-  options={[{ value: 'memories', label: '记忆' }, …]} />
+  options={[{ value: 'entries', label: '条目' }, …]} />
 ```
 
 
@@ -469,7 +469,7 @@ props：`label` / `value` / `secret` / `choices` / `disabled` / `overridden` / `
 ```tsx
 import { InlineEditor } from '../ui/inline-editor.tsx'
 
-<InlineEditor value={value} label="记忆内容" onChange={setValue}
+<InlineEditor value={value} label="条目内容" onChange={setValue}
   onSave={() => {}} onCancel={() => {}} />
 ```
 
@@ -482,7 +482,7 @@ props：`value` / `label` / `onChange` / `onSave` / `onCancel` / `className`
 ```tsx
 import { DisclosureRow } from '../ui/disclosure-row.tsx'
 
-<DisclosureRow icon={…} title="记忆条目" open={open} expandable
+<DisclosureRow icon={…} title="数据条目" open={open} expandable
   onToggle={() => setOpen(!open)}>
   {/* 内容走 children，展开收起才有动画（issue 015） */}
   这里是折叠区内容
@@ -559,7 +559,7 @@ props：`left` / `right` / `initialLeftPercent` / `minLeftPercent` / `maxLeftPer
 ```tsx
 import { Modal } from '../ui/modal.tsx'
 
-<Modal open={open} title="删除记忆" closeLabel="关闭" onClose={() => setOpen(false)}>…</Modal>
+<Modal open={open} title="删除条目" closeLabel="关闭" onClose={() => setOpen(false)}>…</Modal>
 
 {/* rc.5 新增：tone='warning' —— 标题前加琥珀警告图标，标题与正文间距收紧 */}
 <Modal open={warnOpen} title="连接已断开" tone="warning" closeLabel="关闭" onClose={() => setWarnOpen(false)}>…</Modal>
@@ -579,7 +579,7 @@ props：`open` / `onClose` / `title` / `tone` / `description` / `children` / `fo
 import { RiskConfirmation } from '../ui/risk-confirmation.tsx'
 
 <RiskConfirmation open={open} acknowledged={ack} onAcknowledgedChange={setAck}
-  title="清空全部记忆" … />
+  title="清空全部条目" … />
 ```
 
 props：`open` / `title` / `description` / `acknowledgeLabel` / `cancelLabel` / `closeLabel` / `confirmLabel` / `acknowledged` / `disabled` / `onAcknowledgedChange` / `onCancel` / `onConfirm`
@@ -593,7 +593,7 @@ props：`open` / `title` / `description` / `acknowledgeLabel` / `cancelLabel` / 
 ```tsx
 import { Tooltip } from '../ui/tooltip.tsx'
 
-<Tooltip label="打开记忆面板" shortcutKeys={['⌘', 'M']} side="bottom">
+<Tooltip label="打开数据面板" shortcutKeys={['⌘', 'M']} side="bottom">
   <Button variant="toolbar">悬停我</Button>
 </Tooltip>
 ```
@@ -701,7 +701,7 @@ props：`return`
 ```tsx
 import { NavigationMenu } from '../ui/navigation-menu.tsx'
 
-<NavigationMenu defaultCurrentId="memories" onNavigate={(id) => …}
+<NavigationMenu defaultCurrentId="entries" onNavigate={(id) => …}
   items={[{ id, label, current?, children? }]} />
 ```
 
@@ -743,13 +743,38 @@ props：`page` / `totalPages` / `onPageChange` / `siblingCount` / `className`
 
 ### Select
 
-自绘下拉：弹层 portal 到 body（041 起替代原生 select），listbox 语义与键盘走查齐全，外观对齐 Input；2026-12-03 起支持级联子菜单（一级项挂 children，悬停贴右侧展开二级）
+自绘下拉：弹层 portal 到 body（041 起替代原生 select），listbox 语义与键盘走查齐全，外观对齐 Input；2026-12-03 起支持级联子菜单（一级项挂 children，悬停贴右侧展开二级），级联下拉的 value / defaultValue 必须是路径数组 ['一级项值'] 或 ['一级项值','子项值']，传单值直接抛错；平铺下拉照旧传单值
 
 ```tsx
 import { Select } from '../ui/select.tsx'
 
 <Select value={value} onChange={(event) => setValue(event.target.value)}
   options={[{ value: 'all', label: '全部' }, …]} />
+```
+
+props：`options` / `className` / `value` / `defaultValue` / `onChange` / `disabled` / `valueLabel`
+
+依赖：`anchored-position` / `dismiss-on-outside-pointer` / `keyboard-composition` / `focus` / `pointer-grace`（`add` 自动带上）
+
+### Select（级联子菜单）
+
+自绘下拉：弹层 portal 到 body（041 起替代原生 select），listbox 语义与键盘走查齐全，外观对齐 Input；2026-12-03 起支持级联子菜单（一级项挂 children，悬停贴右侧展开二级），级联下拉的 value / defaultValue 必须是路径数组 ['一级项值'] 或 ['一级项值','子项值']，传单值直接抛错；平铺下拉照旧传单值
+
+```tsx
+import { Select } from '../ui/select.tsx'
+
+// 一级项挂 children：鼠标悬停该项，子弹菜单贴着它的**右侧**展开（经典级联菜单）。
+// 级联下拉的 value **必须**用路径数组：['life'] = 选了一级项，['life','rent'] = 选子项。
+// 层级写在值里，一级项与子项 id 撞号也不会认错组；传单值会抛错（不做有歧义的猜测）。
+<Select
+  value={path}                                  // ['life','rent']
+  valueLabel={label}                            // 触发器文本交给消费端
+  onChange={(event) => setPath(event.path!)}    // 状态存 path，事件里的 target.value 只是本级
+  options={[
+    { value: 'life', label: '生活', children: [{ value: 'rent', label: '房租' }, …] },
+    { value: 'study', label: '教育', children: [{ value: 'tuition', label: '学费' }, …] },
+    { value: 'other', label: '其它' },
+  ]} />
 ```
 
 props：`options` / `className` / `value` / `defaultValue` / `onChange` / `disabled` / `valueLabel`
@@ -858,7 +883,7 @@ JSON 树：折叠/复制/换行控制（官方 850 行保真复制）（内容�
 ```tsx
 import { JsonTree } from '../ui/json-tree.tsx'
 
-<JsonTree data={payload} label="记忆条目" copyable expandTopLevel />
+<JsonTree data={payload} label="数据条目" copyable expandTopLevel />
 ```
 
 props：`collapsedStringLines` / `stringWrapping` / `field` / `initialExpanded` / `labels` / `lastElement` / `onClaimTabStop` / `onRowHover` / `path` / `renderCopy` / `tabStopId` / `value`
@@ -929,7 +954,7 @@ props：`diffs` / `labels` / `maxLines` / `className`
 ```tsx
 import { TerminalBlock } from '../ui/terminal-block.tsx'
 
-<TerminalBlock command="memory rebuild" cwd="/workspace/demo" exitCode={0}
+<TerminalBlock command="index rebuild" cwd="/workspace/demo" exitCode={0}
   output="…ANSI 彩色输出（ansi-lite 解析）" />
 ```
 
@@ -1017,7 +1042,7 @@ import { QuotePreview } from '../ui/quote-preview.tsx'
 
 {/* rc.5 新增：summary 形态 —— 原文太长时用可读摘要代替，悬浮看详情 */}
 <QuotePreview text={longText}
-  summary={{ label: '引用', title: 'src/api/memory.ts', detail: '第 42-58 行', body: '拉取记忆流并把每条的摘要拼成一段文本。' }} />
+  summary={{ label: '引用', title: 'src/api/entries.ts', detail: '第 42-58 行', body: '拉取数据流并把每条的摘要拼成一段文本。' }} />
 ```
 
 

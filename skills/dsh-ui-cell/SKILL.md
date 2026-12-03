@@ -1,7 +1,7 @@
 ---
 name: dsh-ui-cell
 description: DSH 插件接入 dsh-ui-cell 组件的操作手册（shadcn 式复制分发：add 复制源码进插件、类名 duc- 前缀、样式转 TS 运行时注入、npm 依赖交接）。触发场景：给 DSH 插件新增或修改 client 面板、控件、内容块；被要求使用 dsh-ui-cell 组件；执行 add 后做接线（样式注入、依赖安装、raw 样式拼接、foundation 基础层必须第一个注入）；add 产物编译报错的排查；组件升级后重新复制；原子件（atom）与内容块（content）的选型；写组件样式时的间距、圆角与动效取值；核对宿主 DSH 版本是否满足本包基线。当任务提到 DSH 插件 UI、panel-css、duc- 类名或前缀冲突、间距、圆角、动效、--dsh-space-*、宿主 DSH 版本、组件升级时也应触发。
-version: 1.8.0
+version: 1.9.0
 author: Jianan
 ---
 
@@ -72,7 +72,7 @@ npx dsh-ui-cell add button input --prefix <pfx> --to <插件根目录>
 - **注入顺序按依赖序（被复用者先注入）**：复制件的类名共存于同一个 `<style>`，
   同特异性规则按注入顺序后者胜。复用别件样式的组件（segmented-tabs 复用 pill、
   terminal-block 复用 pill / state-dot / command-text）必须排在被复用件之后，
-  排反了会被底件外观整个盖掉（实证：某消费插件筛选行药丸化，2026-11-10）。
+  排反了会被底件外观整个盖掉（实证：某消费插件筛选控件药丸化，2026-11-10）。
   add 的 note 给出本次闭包的顺序，照抄即可；多次 add 按同规则插进已有聚合模块
 - **Sidebar 的收起态经 Context 下发**：`Sidebar` 自动下发收起态，`SidebarNav`
   自动读取（**不要把 `collapsed` 传两遍**：壳一次、nav 一次）；header / footer 这类
@@ -90,6 +90,7 @@ npx dsh-ui-cell add button input --prefix <pfx> --to <插件根目录>
 | 控件外观互相覆盖（如 segmented-tabs 的 tab 变成药丸按钮、指示器四角外露） | styles 拼接顺序违反依赖序：被复用件排在了复用件之后，复用件的覆盖规则全部失效 | 按依赖序重排聚合模块（被复用者先注入）；add 的 note 有本次闭包的顺序 |
 | 重新 add 后新旧类名对不上 | 上次用旧默认 `duk-`，本次默认 `duc-` | add 加 `--prefix duk-` 保持同一命名空间，或择机整体迁移 |
 | 两个插件同页时组件外观互相串（一方改过副本或版本漂移后） | 两个插件用了**同一个前缀**：产物类名同空间，同特异性规则按注入顺序后者胜，跨插件互染 | 前缀必须插件唯一（`duc-` 只给示例与文档站）；045 起 add 落 manifest，同插件目录前缀不一致直接硬报错 |
+| 级联下拉（选项挂了 `children`）一渲染就抛错、整个面板白屏 | `value` / `defaultValue` 传了单值：级联里单值分不出层级（一级项与子项 id 可能撞号），组件不做猜测，**渲染期直接抛错**（无 error boundary 时整棵面板崩） | 级联一律传路径数组：`['一级项值']` / `['一级项值','子项值']`；状态存 `onChange` 事件里的 `path`、原样回传 `value` 即无歧义往返。平铺下拉（没有 children）照旧传单值 |
 | --force 之后本地改动消失 | 覆盖是设计行为 | add 前先 diff / 备份本地修改 |
 | TextShimmer 明明在动，文字上却看不到那道扫光 | `--dsw-alias-label-shimmer` 是**绝对值**（亮色 30% 黑 / 暗色 45% 白），不随被作用的文字走；压在正文色上等于同色叠加 | 给它一个跟底色有对比的值：`style={{ '--dsw-alias-label-shimmer': 'var(--dsw-alias-label-secondary)' }}`（DSH 应用的跑动状态就是改这个 token 的，见组件头注） |
 | 面板 / 抽屉关掉后赖着不走（几百毫秒才消失），无报错 | 消费端自己关了动画（`* { animation: none }` 或动画样式没注入）：`animationend` 永不触发，组件只能等兜底定时器（disclosure-row 400ms / sheet 800ms）。注意 `usePrefersReducedMotion()` 只看**系统**开关，读不到「样式被关了」 | 别全局关动画；交给系统的 `prefers-reduced-motion` 降级（那条路径组件认）。真要关就一并写 `@media (prefers-reduced-motion: reduce)` 块 |
@@ -115,6 +116,14 @@ markdown-viewport-highlighting）。
   （`<ui 目录>/.dsh-ui-cell.json`：前缀 / 版本 / 组件清单；后续 add 自动校验前缀
   一致性并报告版本漂移），基础层新增 `style-injector`（任意重 add 自动带上，
   见 ② 第 4 步）。不换也不坏，只是吃不到新能力（旧件仍在插件里）。
+- **0.8.0（未发布）相对 0.7.0 变了这些**，要吃到得 `add --force` 重新复制：
+  `select`（**级联子菜单**：`options[].children` 挂子弹，悬停一级项时子弹贴着它右侧展开，
+  右边放不下整块翻到列表左侧；**级联下拉的 `value` / `defaultValue` 必须是路径数组**，
+  传单值直接抛错，`onChange` 给出 `path`；新增 `valueLabel` 让消费端接管触发器文本；
+  `value` / `options[].value` / `defaultValue` 放宽接受 `number`；
+  **移除了 `open` / `onOpenChange` / `closeOnChange` 三个 prop**，开合由组件自管、选中一律收起）。
+  级联新增依赖 `pointer-grace`（`add` 自动带上）。速查见本包 `references/components.md`
+  的「Select（级联子菜单）」条目。
 
 ## ⑥ 写自有组件时的间距与动效
 

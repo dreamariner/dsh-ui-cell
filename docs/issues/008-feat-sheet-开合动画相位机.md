@@ -15,7 +15,7 @@ related: [007]
 
 ## 背景
 
-消费端（dsh-pilot 插件）把项目详情做成侧滑面板后，反馈两条：
+消费端把项目详情做成侧滑面板后，反馈两条：
 
 1. **sheet 打开和关闭缺少动画**
 2. 消费端早先装的控件还带着 `duk-` 前缀
@@ -86,7 +86,7 @@ DOM 时序回归（是先在消费端实机踩到、再回头把护栏补成能�
 ## 结果
 
 - 本仓三门禁绿：`pnpm test` 52 通过 1 跳过、`pnpm typecheck` 绿、`pnpm build` 绿
-- 消费端（dsh-pilot）重装后实机验证：进场 transform 520px → 0、出场 0 → 518px、
+- 消费端重装后实机验证：进场 transform 520px → 0、出场 0 → 518px、
   opacity 1 → 0，动画播完才摘除 DOM；Escape 可关；焦点进对话框后能归位
 - 消费端 7 个复制件统一 `duc-` 前缀，`duk-` 零残留（消费端 issue 005 记）
 
@@ -124,7 +124,7 @@ DOM 时序回归（是先在消费端实机踩到、再回头把护栏补成能�
 - 定位不跟滚动 → 容器内部滚动时抽屉不跟着滚走（用 absolute 就会）。
 
 实测（DSH Desktop）：抽屉的父链 = `duc-sheet-root → _paneBody_ → _pane_ → _tabCell_`，
-`pilot-root.closest('[class*=tabCell]').contains(抽屉)` 为真；切到别的插件页签后，
+`plugin-root.closest('[class*=tabCell]').contains(抽屉)` 为真；切到别的插件页签后，
 该 cell 的 `display` 变 `none`，抽屉随之不可见（截图确认别的页签上不再浮着抽屉）。
 
 ## 圆角（同日）
