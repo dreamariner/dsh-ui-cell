@@ -74,6 +74,10 @@ kit 里现成的两套浮层机制都不合适：
 - [x] 键盘：ArrowRight 进子弹、Enter 选中子弹
 - [x] `valueLabel`：消费端指定触发器文本
 - [x] 子弹与一级项 id 撞号：只认子弹所属的一级项（不误选撞号的一级项）
+- [x] 层级路径值：`value` 传 `['a']` / `['a','b']` 时层级零歧义（撞号不认错组）
+- [x] 真实鼠标序列（pointerdown → click）点子弹能选中
+- [x] 点触发器 / 外点收起时子弹面板不残留
+- [x] `closeOnChange={false}` 对子弹同语义（保持展开）
 - [x] `pnpm test` / `pnpm typecheck` 绿
 - [x] demo / 用法块 / 组件速查同步（`pnpm skill:usage`）
 
@@ -90,3 +94,22 @@ kit 里现成的两套浮层机制都不合适：
   `max-width: var(--dsh-anchored-max-width)`，之前只约束了高度）；行为测试两例；
   实机把视口压到 950 复现：子弹菜单从「压在列表上」变成整块挪到列表左侧；
   文档站 demo 改「Select（级联子菜单）」并重生成用法块与组件速查
+- 2026-12-03  lin  **审计修补（三个真实缺陷，测试此前全漏）**：
+  ① 两个弹层各自 portal，外点关闭只看一级面板 → 点子弹的 pointerdown 被判外点，
+  下拉在 click 前就收（测试只派发 click 所以此前全绿）。改为两个面板装进同一个
+  `display: contents` 容器，外点判定以它为内部边界；顺带修掉「边界挂子弹面板上、
+  子弹收起后变 null 又误判」的次生问题。
+  ② `closeOnChange={false}` 对子弹无效（`commitChild` 无条件收起）。
+  ③ 点触发器 / 外点把 open 置 false 时子弹面板残留成孤立浮层（Escape 逐层关闭不受影响）。
+  新增 7 条回归测试（真实 pointerdown→click 序列 / 无子项一级项 / 保持展开 / 两条
+  关闭路径不残留 / 外点仍能关）；
+  文档站补「Select（受控展开 / 保持展开）」demo，级联 demo 升级为展示
+  level / parentValue / valueLabel 联动的完整用法
+- 2026-12-03  lin  **层级路径值（彻底解决选值不确定性）**：巡审查出单值形态在撞号时
+  只能启发式取舍（子项优先），混合语义的消费端会出现「数据写对了、显示跳到别组」。
+  新增 `value` / `defaultValue` 的路径数组形态 + `onChange` 的 `path` 字段：
+  层级由消费端声明，组件零猜测；单值保留旧行为（子项优先）兼容既有消费端。
+  踩到一个坑：判据必须是「原始入参是否为数组」，不能看规整后长度（单值 '3' 与
+  路径 ['3'] 都是长度 1，混为一谈会让路径退回子项优先）；行为测试六例；
+  文档站级联 demo 改路径值并加撞号对照演示；导出 SelectValue / SelectValuePath /
+  SelectChangeEvent 三个类型。

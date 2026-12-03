@@ -498,4 +498,173 @@ describe('select 级联子菜单（2026-12-03）', () => {
       expect((boxes()[1] as HTMLElement).style.left).toBe('496px')
     } finally { restore() }
   })
+
+  // ── 2026-12-03 审计：真实鼠标序列与关闭路径（此前只派发 click，全漏）──
+
+  /** 真实鼠标序列：pointerdown 先到，再 click。 */
+  function realClick(element: HTMLElement): void {
+    act(() => { element.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })) })
+    act(() => { element.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+  }
+
+  it('点子项：pointerdown 不把整个下拉收掉（子弹面板算「内部」，不触发外点关闭）', () => {
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    open()
+    hover(levelOptions()[0]!)
+
+    act(() => { childOptions()[0]!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })) })
+
+    expect(boxes().length).toBe(2)
+    expect(trigger().getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('真实鼠标序列（pointerdown → click）能选中子项', () => {
+    let event: { target: { value: string }; level?: 1 | 2 } | null = null
+    renderSelect({
+      options: CASCADE_OPTIONS,
+      defaultValue: 'other',
+      onChange: (e) => { event = e },
+    })
+    open()
+    hover(levelOptions()[0]!)
+
+    realClick(childOptions()[1]!)
+
+    expect(event?.target.value).toBe('water')
+    expect(event?.level).toBe(2)
+  })
+
+  it('真实鼠标序列点无子项的一级项也能选中（悬停让它收过子弹也不误判外点）', () => {
+    let event: { target: { value: string } } | null = null
+    renderSelect({
+      options: CASCADE_OPTIONS,
+      defaultValue: 'life',
+      onChange: (e) => { event = e },
+    })
+    open()
+    hover(levelOptions()[0]!) // 先展开子弹
+    hover(levelOptions()[2]!) // 移到无子项的「其它」，子弹 200ms 后收
+
+    realClick(levelOptions()[2]!)
+
+    expect(event?.target.value).toBe('other')
+  })
+
+  it('closeOnChange=false：点子项后弹层也保持展开（与一级项同语义）', () => {
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other', closeOnChange: false })
+    open()
+    hover(levelOptions()[0]!)
+
+    act(() => { childOptions()[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+
+    expect(changed).toBe('rent')
+    expect(trigger().getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('点触发器收起：子弹面板不残留（一级列表关，浮层跟着关）', () => {
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    open()
+    hover(levelOptions()[0]!)
+    expect(boxes().length).toBe(2)
+
+    open() // 再点一次触发器 = 收起
+
+    expect(boxes().length).toBe(0)
+  })
+
+  it('Escape 逐层关闭：先收子弹（一级列表还在），再按才收起整个下拉', () => {
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    open()
+    hover(levelOptions()[0]!)
+    expect(boxes().length).toBe(2)
+
+    key('Escape')
+    expect(boxes().length).toBe(1) // 子弹收掉，一级列表仍在（与上游 Menu 的 returnToParent 同语义）
+    expect(trigger().getAttribute('aria-expanded')).toBe('true')
+
+    key('Escape')
+    expect(boxes().length).toBe(0)
+  })
+
+  it('外点 pointerdown 仍能关闭（把两个面板收进同一容器后不许破这条）', () => {
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    open()
+    hover(levelOptions()[0]!)
+
+    act(() => { document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })) })
+
+    expect(boxes().length).toBe(0)
+  })
+})
+
+// ── 层级路径值（2026-12-03）：撞号不再靠猜 ──────────────────────────────────
+
+/** 撞号数据：类目 1 生活（子项 3 房租）、类目 3 教育（子项 5 学费）。类目 3 与子项 3 同号。 */
+const COLLIDING_OPTIONS: SelectOption[] = [
+  { value: '1', label: '生活', children: [{ value: '3', label: '房租' }] },
+  { value: '3', label: '教育', children: [{ value: '5', label: '学费' }] },
+]
+
+describe('select 层级路径值（2026-12-03）', () => {
+  it('路径 ["3"]：认一级项「教育」，不被同号的子项「房租」抢走', () => {
+    renderSelect({ options: COLLIDING_OPTIONS, value: ['3'] })
+    expect(trigger().textContent).toContain('教育')
+
+    open()
+    expect(levelOptions()[1]!.getAttribute('aria-selected')).toBe('true')
+    expect(levelOptions()[0]!.getAttribute('aria-selected')).toBe('false')
+  })
+
+  it('路径 ["1","3"]：认「生活」下的「房租」', () => {
+    renderSelect({ options: COLLIDING_OPTIONS, value: ['1', '3'] })
+    expect(trigger().textContent).toContain('生活')
+
+    open()
+    expect(levelOptions()[0]!.getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('单值仍走旧语义（子项优先）：撞号时认「生活」', () => {
+    renderSelect({ options: COLLIDING_OPTIONS, value: '3' })
+    expect(trigger().textContent).toContain('生活')
+
+    open()
+    expect(levelOptions()[0]!.getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('点子项：onChange 报 path，回传给 value 即无歧义（受控往返）', () => {
+    let event: { target: { value: string }; level?: 1 | 2; path?: readonly (string | number)[] } | null = null
+    const onChange = (e: { target: { value: string }; level?: 1 | 2; path?: readonly (string | number)[] }): void => { event = e }
+    renderSelect({ options: COLLIDING_OPTIONS, value: ['1'], onChange })
+    open()
+    hover(levelOptions()[0]!) // 展开「生活」的子弹
+    act(() => { childOptions()[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+
+    expect(event!.path).toEqual(['1', '3'])
+    expect(event!.level).toBe(2)
+
+    // 把 path 原样回传给 value：触发器仍是「生活」（而不是因为单值 "3" 认成别的组）
+    renderWith({ options: COLLIDING_OPTIONS, value: event!.path, onChange })
+    expect(trigger().textContent).toContain('生活')
+  })
+
+  it('点子项后非受控态存路径：同一份数据下高亮不会跳组', () => {
+    renderSelect({ options: COLLIDING_OPTIONS, defaultValue: ['3'] })
+    open()
+    // 「教育」已选中 → 悬停它展开子弹，点「学费」
+    hover(levelOptions()[1]!)
+    act(() => { childOptions()[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+
+    expect(trigger().textContent).toContain('教育')
+
+    open()
+    expect(levelOptions()[1]!.getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('路径的子项没命中：仍高亮正确的一级项组，不乱跳到别的组', () => {
+    renderSelect({ options: COLLIDING_OPTIONS, value: ['3', 'stale'] })
+    expect(trigger().textContent).toContain('教育')
+
+    open()
+    expect(levelOptions()[1]!.getAttribute('aria-selected')).toBe('true')
+  })
 })

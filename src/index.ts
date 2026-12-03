@@ -29,7 +29,7 @@ export type { RiskConfirmationProps } from './risk-confirmation.tsx'
 
 // ── select/select.tsx ──
 export { Select } from './select.tsx'
-export type { SelectOption, SelectProps } from './select.tsx'
+export type { SelectOption, SelectProps, SelectValue, SelectValuePath, SelectChangeEvent } from './select.tsx'
 
 // ── textarea/textarea.tsx ──
 export { Textarea } from './textarea.tsx'
