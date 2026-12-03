@@ -40,13 +40,16 @@ function SelectCascadeSection() {
     <Demo id="select-cascade" title="Select（级联子菜单）" code={`import { Select } from '../ui/select.tsx'
 
 // 一级项挂 children：鼠标悬停该项，子弹菜单贴着它的**右侧**展开（经典级联菜单）
-<Select value={value} onChange={(event) => setValue(event.target.value)}
+// valueLabel：值落在子弹上时，触发器显示什么由消费端说了算（这里「一级/二级」）
+<Select value={value} valueLabel="生活/房租"
+  onChange={(event) => setValue(event.target.value)}
   options={[
     { value: 'life', label: '生活', children: [{ value: 'rent', label: '房租' }, …] },
     { value: 'other', label: '其它' },
   ]} />`}>
       <div style={{ width: 220 }}>
-        <Select value={value} onChange={(event) => setValue(event.target.value)} options={CASCADE_OPTIONS} />
+        <Select value={value} valueLabel="生活/房租"
+          onChange={(event) => setValue(event.target.value)} options={CASCADE_OPTIONS} />
       </div>
     </Demo>
   )

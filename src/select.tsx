@@ -27,7 +27,7 @@
 //   import { Select } from './select.tsx'
 //   <Select value={value} onChange={(event) => setValue(event.target.value)}
 //   options={[{ value: 'all', label: '全部' }, …]} />
-//   props：options / className / value / defaultValue / onChange / disabled / open / onOpenChange / closeOnChange
+//   props：options / className / value / defaultValue / onChange / disabled / open / onOpenChange / closeOnChange / valueLabel
 // ────────────────────────────────────────────────────────────────────────
 
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
@@ -96,6 +96,12 @@ export type SelectProps = {
   onOpenChange?: ((open: boolean) => void) | undefined
   /** 选中后是否收起弹层（默认 true）。传 false 时选中后弹层保持展开。 */
   closeOnChange?: boolean | undefined
+  /**
+   * 触发器显示的文本（2026-12-03）：给了就用它，不给按选项标签算。
+   * 级联场景常用 —— 值落在子弹上时，默认显示的是它所属的一级项的名字，
+   * 消费端要显示「一级/二级」这种组合文本时用这个 prop 接管。
+   */
+  valueLabel?: string | undefined
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onChange' | 'value' | 'defaultValue' | 'disabled' | 'type'>
 
 /** The keys that walk the open listbox, per the WAI-ARIA listbox pattern. */
@@ -108,6 +114,24 @@ const TYPEAHEAD_RESET_MS = 500
 const CHILD_GAP = 4
 /** 浮层离视口边缘的留白（与锚定钩子的 margin 同款）。 */
 const VIEWPORT_MARGIN = 8
+
+/**
+ * 命中当前值的一级项下标：值可能是一级项本身，也可能是它下面的子弹
+ * （级联时值落在子弹上，展开后该高亮的是它所属的一级项）。
+ *
+ * ⚠ 子弹与一级项的 id 可能撞号（消费端两套自增序列各走各的，如类目 id 3 与
+ *   科目 id 3 同号），所以**子弹优先**：命中子弹就以它所属的一级项为准，
+ *   不再按一级项自身的 id 撞号去认。
+ * @param options - 一级选项列表。
+ * @param value - 当前值（按字符串语义比对）。
+ * @returns 命中的下标；没命中返回 -1。
+ */
+function selectedTopIndex(options: readonly SelectOption[], value: string): number {
+  const viaChild = options.findIndex(option => option.disabled !== true
+    && option.children?.some(childOption => String(childOption.value) === value) === true)
+  if (viaChild >= 0) return viaChild
+  return options.findIndex(option => String(option.value) === value && option.disabled !== true)
+}
 
 /**
  * 造一个「子弹面板落在 panelLeft」的锚点矩形。
@@ -159,7 +183,7 @@ function walkEnabled(options: readonly { disabled?: boolean | undefined }[], fro
  */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({
   options, className, value: valueProp, defaultValue = '', onChange, disabled = false,
-  open: openProp, onOpenChange, closeOnChange = true, ...rest
+  open: openProp, onOpenChange, closeOnChange = true, valueLabel, ...rest
 }, ref) {
   const [uncontrolled, setUncontrolled] = useState(() => String(defaultValue))
   // 受控值统一转 string 再比对（原生 select 的 DOM 语义：value 恒按字符串匹配）
@@ -198,14 +222,18 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   useLayoutEffect(() => {
     if (!open) return
     const list = optionsRef.current
-    const selectedIndex = list.findIndex(option => String(option.value) === valueRef.current && option.disabled !== true)
+    const selectedIndex = selectedTopIndex(list, valueRef.current)
     setActive(selectedIndex >= 0 ? selectedIndex : list.findIndex(option => option.disabled !== true))
   }, [open])
 
-  const selected = options.find(option => String(option.value) === value)
-  // 级联：值落在子项上时，触发器显示它所属的一级项的名字（触发器管的是一级项）。
+  // 级联：值落在子弹上时，它所属的一级项才是「选中项」（子弹与一级项的 id
+  // 可能撞号，所以先看子弹命中；命中就以它为准）。
   const parentOfSelected = options.find(option => option.children?.some(childOption => String(childOption.value) === value))
-  const displayLabel = selected?.label ?? parentOfSelected?.label ?? ''
+  const selected = parentOfSelected !== undefined
+    ? parentOfSelected
+    : options.find(option => String(option.value) === value)
+  // 消费端给了 valueLabel 就用它（级联场景要显示「一级/二级」这种组合文本）。
+  const displayLabel = valueLabel ?? selected?.label ?? ''
   const position = useAnchoredPosition({ open, anchorRef: rootRef, panelRef, side: 'bottom', align: 'start', gap: 4, margin: 8, minWidthFromAnchor: true })
   // 外点关闭只认 pointerdown：滚轮滚动不收起，弹层由锚定钩子实时跟随
   // （2026-11-29 决策：非模态 + 跟随重锚，与 combobox / popover 家族一致，见 issue 041）。
@@ -302,7 +330,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
 
   const openPopup = (): void => {
     if (disabled || options.length === 0) return
-    const selectedIndex = options.findIndex(option => String(option.value) === value && option.disabled !== true)
+    const selectedIndex = selectedTopIndex(options, value)
     const initial = selectedIndex >= 0 ? selectedIndex : options.findIndex(option => option.disabled !== true)
     setActive(initial)
     closeChild()
@@ -460,9 +488,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           style={position ?? undefined} onKeyDown={handleKeyDown}>
           {options.map((option, index) => {
             const hasChildren = option.children !== undefined && option.children.length > 0
-            // 选中态：一级项本身命中，或它下面的子项命中（值落在子项上时，一级项算选中）
-            const optionSelected = String(option.value) === value
-              || option.children?.some(childOption => String(childOption.value) === value) === true
+            // 选中态：值落在子弹上时，只有它所属的一级项算选中（子弹与一级项的 id
+            // 可能撞号，按一级项自身的 id 撞号去认会选错行）；没有子弹命中时
+            // 才按一级项自身的值认。
+            const optionSelected = parentOfSelected !== undefined
+              ? option.children?.some(childOption => String(childOption.value) === value) === true
+              : String(option.value) === value
             return (
               <button
                 key={option.value}

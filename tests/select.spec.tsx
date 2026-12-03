@@ -35,6 +35,7 @@ type RenderProps = {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   closeOnChange?: boolean
+  valueLabel?: string
 }
 
 function renderWith(props: RenderProps): void {
@@ -407,6 +408,32 @@ describe('select 级联子菜单（2026-12-03）', () => {
 
     open()
     expect(levelOptions()[0]!.getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('valueLabel：消费端指定触发器文本（级联要显示「一级/二级」时用）', () => {
+    renderSelect({ options: CASCADE_OPTIONS, value: 'rent', valueLabel: '生活/房租' })
+    expect(trigger().textContent).toContain('生活/房租')
+    expect(trigger().textContent).not.toContain('生活房租')
+  })
+
+  it('值落在子项上时：展开后高亮的是它所属的一级项', () => {
+    renderSelect({ options: CASCADE_OPTIONS, value: 'tuition' })
+    open()
+    // tuition 是「教育」的子弹 → 激活项落在「教育」那一行
+    expect(activeLabel()).toBe('教育')
+  })
+
+  it('子弹与一级项 id 撞号时：只认子弹所属的一级项（消费端两套自增序列会撞）', () => {
+    const COLLIDE: SelectOption[] = [
+      { value: '1', label: '甲', children: [{ value: '9', label: '甲九' }] },
+      { value: '9', label: '乙' }, // 一级项的 id 与子弹的 id 同号
+    ]
+    renderSelect({ options: COLLIDE, value: '9' })
+    open()
+    // 值 9 命中「甲」的子弹 → 选中「甲」；「乙」自身 id 也等于 9，但不认
+    expect(levelOptions()[0]!.getAttribute('aria-selected')).toBe('true')
+    expect(levelOptions()[1]!.getAttribute('aria-selected')).toBe('false')
+    expect(activeLabel()).toBe('甲')
   })
 
   it('键盘：ArrowRight 进子弹，Enter 选中子弹', () => {
