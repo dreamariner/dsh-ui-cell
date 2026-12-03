@@ -7,7 +7,7 @@
 //
 // 环境：jsdom（vitest.config.ts 已设）；scrollIntoView 在 jsdom 不存在，组件侧已做存在性守卫。
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, createElement, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { Modal, Select, type SelectOption } from '../src/index.ts'
@@ -409,7 +409,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
     expect(levelOptions()[0]!.getAttribute('aria-selected')).toBe('true')
   })
 
-  it('键盘：ArrowRight 进子菜单，Enter 选中子项', () => {
+  it('键盘：ArrowRight 进子弹，Enter 选中子弹', () => {
     let event: { target: { value: string }; level?: 1 | 2 } | null = null
     renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'life', onChange: (e) => { event = e } })
     open()
@@ -426,5 +426,49 @@ describe('select 级联子菜单（2026-12-03）', () => {
     expect(event?.target.value).toBe('water')
     expect(event?.level).toBe(2)
     expect(boxes().length).toBe(0)
+  })
+
+  /**
+   * 把布局量出来：一级列表摆在哪、子弹面板多宽。
+   * jsdom 没有布局，rect 与 offsetWidth 全是 0，量不出「右边放不下」这种情形。
+   */
+  function stubLayout(listLeft: number, listRight: number): () => void {
+    const rect = (left: number, top: number, width: number, height: number): DOMRect => ({
+      left, right: left + width, top, bottom: top + height, width, height, x: left, y: top,
+      toJSON: () => ({}),
+    }) as DOMRect
+    const rectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const role = this.getAttribute('role')
+      if (role === 'listbox') return rect(listLeft, 100, listRight - listLeft, 400)
+      if (role === 'option') return rect(listLeft, 100, listRight - listLeft, 34)
+      return rect(0, 0, 0, 0)
+    })
+    const widthSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(200)
+    return () => { rectSpy.mockRestore(); widthSpy.mockRestore() }
+  }
+
+  it('右边放得下：子弹菜单贴那一行的右侧', () => {
+    const restore = stubLayout(100, 340)
+    try {
+      renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+      open()
+      hover(levelOptions()[0]!)
+
+      // 340 + 4（缝）+ 200（宽）= 544 ≤ 1024（jsdom 视口）→ 留在右边
+      expect((boxes()[1] as HTMLElement).style.left).toBe('344px')
+    } finally { restore() }
+  })
+
+  it('右边放不下：子弹菜单翻到一级列表的左侧（不再压在列表上）', () => {
+    const restore = stubLayout(700, 940)
+    try {
+      renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+      open()
+      hover(levelOptions()[0]!)
+
+      // 940 + 4 + 200 = 1144 > 1024 → 右边放不下 → 整块翻到列表左侧：
+      // 面板右边缘贴列表左边缘（700 − 4），左边缘 = 700 − 4 − 200 = 496
+      expect((boxes()[1] as HTMLElement).style.left).toBe('496px')
+    } finally { restore() }
   })
 })

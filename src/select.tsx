@@ -104,6 +104,23 @@ type WalkKey = 'ArrowDown' | 'ArrowUp' | 'Home' | 'End'
 /** typeahead 连打窗口：超时后缓冲串清空，从当前项重新匹配。 */
 const TYPEAHEAD_RESET_MS = 500
 
+/** 子弹菜单与一级项之间的缝（与 Menu 家族 SUBMENU_GAP 同款）。 */
+const CHILD_GAP = 4
+/** 浮层离视口边缘的留白（与锚定钩子的 margin 同款）。 */
+const VIEWPORT_MARGIN = 8
+
+/**
+ * 造一个「子弹面板落在 panelLeft」的锚点矩形。
+ * 锚定钩子按 side=right 算 left = 锚点.right + gap，所以锚点.right 要先减去这道缝。
+ * @param panelLeft - 子弹面板想要的左边缘（视口坐标）。
+ * @param row - 被悬停那一行的矩形（顶边与它对齐，宽度只是拿来凑矩形的其余边）。
+ * @returns 交给锚定钩子的锚点矩形。
+ */
+function anchorForPanelLeft(panelLeft: number, row: DOMRect): DOMRect {
+  const right = panelLeft - CHILD_GAP
+  return new DOMRect(right - row.width, row.top, row.width, row.height)
+}
+
 /**
  * 打开态的键盘走查：箭头跳到最近的可用项并环绕，Home / End 到首尾可用项
  * （对齐 SegmentedControl 的 WAI-ARIA tabs 标准，纵向键位）。
@@ -157,9 +174,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   }, [controlled, onOpenChange])
   const [active, setActive] = useState(-1)
   // ── 级联（2026-12-03）─────────────────────────────────────────────────
-  // child = 当前展开子菜单的一级项 + 它的屏幕矩形（子菜单贴着它的右侧展开）；
+  // child = 当前展开子菜单的一级项 + 它的屏幕矩形 + 子弹菜单该放哪边
+  // （'right' 贴那一行右侧；右边放不下翻成 'left'，贴一级列表的左侧）；
   // childActive = 子菜单里的键盘激活项；childFocus = 是否要把焦点送进子菜单。
-  const [child, setChild] = useState<{ option: SelectOption; rect: DOMRect } | null>(null)
+  const [child, setChild] = useState<{ option: SelectOption; rect: DOMRect; side: 'right' | 'left' } | null>(null)
   const [childActive, setChildActive] = useState(-1)
   const [childFocus, setChildFocus] = useState(false)
   const rootRef = useRef<HTMLSpanElement>(null)
@@ -200,16 +218,26 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   }, [])
   // 指针从一级项移到右侧子菜单要跨一道缝：宽限 200ms 让它走得到（Menu 家族同款）。
   const { arm: armChildClose, cancel: cancelChildClose } = usePointerGrace(closeChild)
-  // 子菜单锚在被悬停的那一行右边、顶边对齐那一行（经典级联菜单的落位）。
+  // 子弹菜单的锚点：默认是被悬停的那一行（钩子按 side=right 把它放到那一行右边、
+  // 顶边对齐那一行）。右边放不下要翻到左边时，整块挪到**一级列表的左侧**
+  // （右边缘贴列表左边缘，中间留一道缝）—— 不必改锚定钩子，只要换锚点矩形。
+  const childAnchorRect = useCallback((): DOMRect | null => {
+    if (child === null) return null
+    if (child.side === 'right') return anchorForPanelLeft(child.rect.right + CHILD_GAP, child.rect)
+    const list = panelRef.current?.getBoundingClientRect()
+    if (list === undefined) return child.rect
+    const width = childPanelRef.current?.offsetWidth ?? 0
+    return anchorForPanelLeft(list.left - CHILD_GAP - width, child.rect)
+  }, [child])
   const childPosition = useAnchoredPosition({
     open: child !== null,
     anchorRef: rootRef,
     panelRef: childPanelRef,
     side: 'right',
     align: 'start',
-    gap: 4,
-    margin: 8,
-    getAnchorRect: () => child?.rect ?? null,
+    gap: CHILD_GAP,
+    margin: VIEWPORT_MARGIN,
+    getAnchorRect: childAnchorRect,
   })
   // 子菜单的外点关闭：点它自己内部不算，点别处（含一级列表）收掉。
   useDismissOnOutsidePointer(childPanelRef, child !== null, closeChild, childPanelRef)
@@ -235,6 +263,35 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     first?.focus()
     setChildFocus(false)
   }, [child, childFocus])
+
+  // 子弹菜单放哪边：右边放不下就翻到一级列表的左侧（经典级联菜单的落位）。
+  // 判据用子弹面板的真实宽度（渲染后量），左边界用一级列表的左边缘。
+  useLayoutEffect(() => {
+    if (child === null) return
+    const panel = childPanelRef.current
+    const list = panelRef.current
+    if (panel === null || list === null) return
+    const width = panel.offsetWidth
+    const viewport = window.visualViewport?.width ?? window.innerWidth
+    const fitsRight = child.rect.right + CHILD_GAP + width + VIEWPORT_MARGIN <= viewport
+    if (fitsRight) {
+      if (child.side !== 'right') setChild({ ...child, side: 'right' })
+      return
+    }
+    // 右边放不下：左边（一级列表的左边缘）够宽就翻过去；两边都不够就留在右边
+    // （锚定钩子会把它夹回视口内，盖在列表上但不飞出视口）。
+    const listLeft = list.getBoundingClientRect().left
+    const side = listLeft - CHILD_GAP - width - VIEWPORT_MARGIN >= 0 ? 'left' : 'right'
+    if (child.side !== side) setChild({ ...child, side })
+  }, [child])
+
+  // 视口变了（窗口缩放）：重新判一次子弹菜单该放哪边。
+  useEffect(() => {
+    if (child === null) return
+    const onResize = (): void => setChild(current => current === null ? null : { ...current })
+    window.addEventListener('resize', onResize)
+    return () => { window.removeEventListener('resize', onResize) }
+  }, [child])
 
   // 转发的 ref 指向触发按钮；类型保持 HTMLSelectElement（消费端既有的 useRef 类型不断）。
   const setTriggerRef = (node: HTMLButtonElement | null): void => {
@@ -270,7 +327,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   /** 展开某个一级项的子菜单：矩形取那一行在屏幕上的位置（子菜单贴它右侧）。 */
   const openChildFor = (option: SelectOption, rect: DOMRect, focus: boolean): void => {
     cancelChildClose()
-    setChild({ option, rect })
+    setChild({ option, rect, side: 'right' })
     const children = option.children ?? []
     const selectedChild = children.findIndex(childOption => String(childOption.value) === value && childOption.disabled !== true)
     setChildActive(selectedChild >= 0 ? selectedChild : children.findIndex(childOption => childOption.disabled !== true))

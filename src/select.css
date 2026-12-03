@@ -63,6 +63,9 @@
   z-index: 1100;
   box-sizing: border-box;
   max-height: var(--dsh-anchored-max-height, 320px);
+  /* 宽度也受视口约束（锚定钩子按视口算出这个上限）：子弹菜单翻到边缘时
+     不会被切掉右边一截（2026-12-03 补，之前只约束了高度）。 */
+  max-width: var(--dsh-anchored-max-width, none);
   overflow: auto;
   padding: var(--dsh-space-4);
   border: 0.5px solid var(--dsw-alias-border-l4);
