@@ -27,14 +27,11 @@ let container: HTMLDivElement | undefined
 let changed: string | null = null
 
 type RenderProps = {
-  value?: string | number
-  defaultValue?: string | number
+  value?: string | number | readonly (string | number)[]
+  defaultValue?: string | number | readonly (string | number)[]
   options?: SelectOption[]
   disabled?: boolean
-  onChange?: (event: { target: { value: string }; level?: 1 | 2; parentValue?: string }) => void
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
-  closeOnChange?: boolean
+  onChange?: (event: { target: { value: string }; level?: 1 | 2; parentValue?: string; path?: readonly (string | number)[] }) => void
   valueLabel?: string
 }
 
@@ -256,81 +253,6 @@ describe('select 自绘弹层（issue 041）', () => {
   })
 })
 
-// ── 受控展开（2026-12-03）：级联双栏要靠它把两级列表串起来 ─────────────────
-
-/** 级联双栏：上级列表保持展开，选中上级后下级列表同时弹出。 */
-function CascadePair(): JSX.Element {
-  const [category, setCategory] = useState('a')
-  const [subjectOpen, setSubjectOpen] = useState(false)
-  return createElement('div', null,
-    createElement(Select, {
-      options: [{ value: 'a', label: 'Alpha' }, { value: 'c', label: 'Gamma' }],
-      value: category,
-      closeOnChange: false,
-      onChange: (event: { target: { value: string } }) => {
-        setCategory(event.target.value)
-        setSubjectOpen(true)
-      },
-    }),
-    createElement(Select, {
-      options: [{ value: 'x', label: 'Xi' }, { value: 'y', label: 'Yi' }],
-      value: 'x',
-      open: subjectOpen,
-      onOpenChange: setSubjectOpen,
-    }),
-  )
-}
-
-describe('select 受控展开与级联（2026-12-03）', () => {
-  it('受控 open：外部给 true 直接展开，初始激活项照常落在选中项上', () => {
-    renderSelect({ value: 'a', open: true })
-    expect(listbox()).not.toBeNull()
-    expect(trigger().getAttribute('aria-expanded')).toBe('true')
-    expect(activeLabel()).toBe('Alpha')
-  })
-
-  it('受控 open：组件点触发器只通知不改外部状态（外部说开就开、说关就关）', () => {
-    const notices: boolean[] = []
-    renderSelect({ value: 'a', open: true, onOpenChange: (next) => { notices.push(next) } })
-
-    open() // 点触发器：组件请求关闭
-
-    expect(notices).toEqual([false])
-    expect(listbox()).not.toBeNull() // 外部没改 open，弹层仍在
-  })
-
-  it('受控 open 跟着外部走：外部关掉，弹层收', () => {
-    renderSelect({ value: 'a', open: true })
-    renderWith({ value: 'a', open: false })
-    expect(listbox()).toBeNull()
-  })
-
-  it('closeOnChange=false：选中后弹层不收起（上级列表保持展开）', () => {
-    renderSelect({ value: 'a', closeOnChange: false })
-    open()
-    act(() => { options()[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
-
-    expect(changed).toBe('c')
-    expect(listbox()).not.toBeNull()
-  })
-
-  it('级联：上级选中后列表不收，下级列表同时弹出（两级列表同时在场）', () => {
-    container = document.createElement('div')
-    document.body.append(container)
-    root = createRoot(container)
-    act(() => { root?.render(createElement(CascadePair)) })
-
-    const triggers = document.querySelectorAll('[role="combobox"]')
-    act(() => { triggers[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
-    expect(document.querySelectorAll('[role="listbox"]').length).toBe(1)
-
-    // 点上级的第二项：上级不收，下级被外部状态打开
-    act(() => { document.querySelectorAll('[role="option"]')[1]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
-
-    expect(document.querySelectorAll('[role="listbox"]').length).toBe(2)
-  })
-})
-
 // ── 级联子菜单（2026-12-03）：悬停一级 → 二级贴着它右侧展开 ─────────────────
 
 const CASCADE_OPTIONS: SelectOption[] = [
@@ -341,7 +263,7 @@ const CASCADE_OPTIONS: SelectOption[] = [
 
 describe('select 级联子菜单（2026-12-03）', () => {
   it('悬停可展开的一级项：二级菜单在右侧弹出，列的是它的子项', () => {
-    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: ['other'] })
     open()
     expect(boxes().length).toBe(1)
 
@@ -352,7 +274,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
   })
 
   it('悬停换一级项：二级菜单换成它的那组', () => {
-    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: ['other'] })
     open()
     hover(levelOptions()[0]!)
     expect(childOptions().length).toBe(2)
@@ -364,7 +286,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
   })
 
   it('悬停没有子项的一级项：二级菜单收掉（指针宽限 200ms 后）', async () => {
-    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: ['other'] })
     open()
     hover(levelOptions()[0]!)
     expect(boxes().length).toBe(2)
@@ -379,7 +301,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
     let event: { target: { value: string }; level?: 1 | 2; parentValue?: string } | null = null
     renderSelect({
       options: CASCADE_OPTIONS,
-      defaultValue: 'other',
+      defaultValue: ['other'],
       onChange: (e) => { event = e },
     })
     open()
@@ -394,7 +316,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
 
   it('点一级项：onChange 报 level 1', () => {
     let event: { target: { value: string }; level?: 1 | 2 } | null = null
-    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other', onChange: (e) => { event = e } })
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: ['other'], onChange: (e) => { event = e } })
     open()
     act(() => { levelOptions()[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
 
@@ -403,7 +325,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
   })
 
   it('值落在子项上时：触发器显示一级项的名字，一级行呈选中态', () => {
-    renderSelect({ options: CASCADE_OPTIONS, value: 'rent' })
+    renderSelect({ options: CASCADE_OPTIONS, value: ['life', 'rent'] })
     expect(trigger().textContent).toContain('生活')
 
     open()
@@ -411,34 +333,32 @@ describe('select 级联子菜单（2026-12-03）', () => {
   })
 
   it('valueLabel：消费端指定触发器文本（级联要显示「一级/二级」时用）', () => {
-    renderSelect({ options: CASCADE_OPTIONS, value: 'rent', valueLabel: '生活/房租' })
+    renderSelect({ options: CASCADE_OPTIONS, value: ['life', 'rent'], valueLabel: '生活/房租' })
     expect(trigger().textContent).toContain('生活/房租')
     expect(trigger().textContent).not.toContain('生活房租')
   })
 
   it('值落在子项上时：展开后高亮的是它所属的一级项', () => {
-    renderSelect({ options: CASCADE_OPTIONS, value: 'tuition' })
+    renderSelect({ options: CASCADE_OPTIONS, value: ['study', 'tuition'] })
     open()
     // tuition 是「教育」的子弹 → 激活项落在「教育」那一行
     expect(activeLabel()).toBe('教育')
   })
 
-  it('子弹与一级项 id 撞号时：只认子弹所属的一级项（消费端两套自增序列会撞）', () => {
+  it('级联传单值直接抛错（不再猜层级）', () => {
     const COLLIDE: SelectOption[] = [
       { value: '1', label: '甲', children: [{ value: '9', label: '甲九' }] },
       { value: '9', label: '乙' }, // 一级项的 id 与子弹的 id 同号
     ]
-    renderSelect({ options: COLLIDE, value: '9' })
-    open()
-    // 值 9 命中「甲」的子弹 → 选中「甲」；「乙」自身 id 也等于 9，但不认
-    expect(levelOptions()[0]!.getAttribute('aria-selected')).toBe('true')
-    expect(levelOptions()[1]!.getAttribute('aria-selected')).toBe('false')
-    expect(activeLabel()).toBe('甲')
+    // 单值 '9' 可能是「甲」的子弹，也可能是「乙」本身 —— 级联契约要求写明层级，
+    // 组件不猜，直接报错并在错误里给出两种正确写法。
+    expect(() => renderSelect({ options: COLLIDE, value: '9' }))
+      .toThrow(/级联下拉.*value 必须是路径数组/)
   })
 
   it('键盘：ArrowRight 进子弹，Enter 选中子弹', () => {
     let event: { target: { value: string }; level?: 1 | 2 } | null = null
-    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'life', onChange: (e) => { event = e } })
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: ['life'], onChange: (e) => { event = e } })
     open()
     expect(boxes().length).toBe(1)
 
@@ -477,7 +397,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
   it('右边放得下：子弹菜单贴那一行的右侧', () => {
     const restore = stubLayout(100, 340)
     try {
-      renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+      renderSelect({ options: CASCADE_OPTIONS, defaultValue: ['other'] })
       open()
       hover(levelOptions()[0]!)
 
@@ -489,7 +409,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
   it('右边放不下：子弹菜单翻到一级列表的左侧（不再压在列表上）', () => {
     const restore = stubLayout(700, 940)
     try {
-      renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+      renderSelect({ options: CASCADE_OPTIONS, defaultValue: ['other'] })
       open()
       hover(levelOptions()[0]!)
 
@@ -508,7 +428,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
   }
 
   it('点子项：pointerdown 不把整个下拉收掉（子弹面板算「内部」，不触发外点关闭）', () => {
-    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: ['other'] })
     open()
     hover(levelOptions()[0]!)
 
@@ -522,7 +442,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
     let event: { target: { value: string }; level?: 1 | 2 } | null = null
     renderSelect({
       options: CASCADE_OPTIONS,
-      defaultValue: 'other',
+      defaultValue: ['other'],
       onChange: (e) => { event = e },
     })
     open()
@@ -538,7 +458,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
     let event: { target: { value: string } } | null = null
     renderSelect({
       options: CASCADE_OPTIONS,
-      defaultValue: 'life',
+      defaultValue: ['life'],
       onChange: (e) => { event = e },
     })
     open()
@@ -550,19 +470,8 @@ describe('select 级联子菜单（2026-12-03）', () => {
     expect(event?.target.value).toBe('other')
   })
 
-  it('closeOnChange=false：点子项后弹层也保持展开（与一级项同语义）', () => {
-    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other', closeOnChange: false })
-    open()
-    hover(levelOptions()[0]!)
-
-    act(() => { childOptions()[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
-
-    expect(changed).toBe('rent')
-    expect(trigger().getAttribute('aria-expanded')).toBe('true')
-  })
-
   it('点触发器收起：子弹面板不残留（一级列表关，浮层跟着关）', () => {
-    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: ['other'] })
     open()
     hover(levelOptions()[0]!)
     expect(boxes().length).toBe(2)
@@ -573,7 +482,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
   })
 
   it('Escape 逐层关闭：先收子弹（一级列表还在），再按才收起整个下拉', () => {
-    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: ['other'] })
     open()
     hover(levelOptions()[0]!)
     expect(boxes().length).toBe(2)
@@ -587,7 +496,7 @@ describe('select 级联子菜单（2026-12-03）', () => {
   })
 
   it('外点 pointerdown 仍能关闭（把两个面板收进同一容器后不许破这条）', () => {
-    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: ['other'] })
     open()
     hover(levelOptions()[0]!)
 
@@ -623,12 +532,23 @@ describe('select 层级路径值（2026-12-03）', () => {
     expect(levelOptions()[0]!.getAttribute('aria-selected')).toBe('true')
   })
 
-  it('单值仍走旧语义（子项优先）：撞号时认「生活」', () => {
-    renderSelect({ options: COLLIDING_OPTIONS, value: '3' })
-    expect(trigger().textContent).toContain('生活')
+  it('级联传单值抛错（无论撞号与否，一律要求路径形态）', () => {
+    // 撞号数据：单值 '3' 可能是类目 3，也可能是科目 3 —— 不做猜测，直接报错。
+    expect(() => renderSelect({ options: COLLIDING_OPTIONS, value: '3' }))
+      .toThrow(/级联下拉.*value 必须是路径数组/)
 
-    open()
-    expect(levelOptions()[0]!.getAttribute('aria-selected')).toBe('true')
+    // 不撞号也一样：级联一律不许单值，规则简单可预期。
+    expect(() => renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'life' }))
+      .toThrow(/级联下拉.*value 必须是路径数组/)
+  })
+
+  it('平铺下拉仍接受单值（非级联不受影响）', () => {
+    renderSelect({ options: OPTIONS, value: 'c' })
+    expect(trigger().textContent).toContain('Gamma')
+
+    // 平铺下拉也接受单元素路径，等价
+    renderWith({ options: OPTIONS, value: ['c'] })
+    expect(trigger().textContent).toContain('Gamma')
   })
 
   it('点子项：onChange 报 path，回传给 value 即无歧义（受控往返）', () => {

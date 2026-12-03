@@ -752,7 +752,7 @@ import { Select } from '../ui/select.tsx'
   options={[{ value: 'all', label: '全部' }, …]} />
 ```
 
-props：`options` / `className` / `value` / `defaultValue` / `onChange` / `disabled` / `open` / `onOpenChange` / `closeOnChange` / `valueLabel`
+props：`options` / `className` / `value` / `defaultValue` / `onChange` / `disabled` / `valueLabel`
 
 依赖：`anchored-position` / `dismiss-on-outside-pointer` / `keyboard-composition` / `focus` / `pointer-grace`（`add` 自动带上）
 

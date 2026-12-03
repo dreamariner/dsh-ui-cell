@@ -2,7 +2,7 @@
 id: 046
 type: feat
 title: Select 支持受控展开（open / onOpenChange / closeOnChange）
-status: done
+status: superseded
 priority: P2
 labels: [组件, 消费端]
 created: 2026-12-03
@@ -69,3 +69,6 @@ related: [041, 047]
   组件速查已重生成
   （同日补记：原先把「双栏级联」写成这三个 prop 的用途，实机走查后那条交互被否，
   级联改走 issue 047 的悬停子菜单；这三个 prop 留下作为通用能力）
+- 2026-12-03  lin  **本 issue 作废（superseded）**：三个 prop 已在 issue 047 的收尾中移除。
+  理由：级联子菜单用「悬停展开子弹」解决了原先要靠受控开合实现的「两个下拉联动」，
+  受控开合失去用途；保留两套开合状态源只会增加不同步的风险。实现与测试均已删除。

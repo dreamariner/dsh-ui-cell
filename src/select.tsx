@@ -22,12 +22,17 @@
 // （Menu 家族同款）。选子弹时 onChange 报 level 2 并带 parentValue；触发器显示的
 // 仍是一级项的名字（值落在子弹上时回溯到它所属的一级项）。
 //
+// **值契约（2026-12-03 定，强制）**：级联下拉的 value / defaultValue 必须用路径
+// 数组 `['一级值']` / `['一级值','子项值']`，传单值抛错；平铺下拉照旧传单值。
+// 理由：单值在级联里无法区分层级，一级项与子项 id 撞号时只能猜，猜错的表现是
+// 「触发器显示另一组的名字」。层级由消费端声明后，组件零猜测。
+//
 // 锚定 / 外点关闭 / composition / 焦点归还复用本仓的官方行为模块。
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { Select } from './select.tsx'
 //   <Select value={value} onChange={(event) => setValue(event.target.value)}
 //   options={[{ value: 'all', label: '全部' }, …]} />
-//   props：options / className / value / defaultValue / onChange / disabled / open / onOpenChange / closeOnChange / valueLabel
+//   props：options / className / value / defaultValue / onChange / disabled / valueLabel
 // ────────────────────────────────────────────────────────────────────────
 
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
@@ -46,16 +51,12 @@ import { IconChevronDownOutlineRegular, IconChevronRightOutlineRegular } from '.
 export type SelectValue = string | number
 
 /**
- * 选中值的**层级路径**（2026-12-03）：
- * `['life']` = 一级项；`['life', 'rent']` = 「生活」下的「房租」。
+ * 选中值的**层级路径**：`['life']` = 一级项；`['life', 'rent']` = 「生活」下的「房租」。
  *
- * 为什么需要它：`value` 只给一个裸值时，组件无法区分它是「一级项 id」还是
- * 「某个一级项下面的子项 id」——两者撞号（消费端两套自增序列各走各的，如类目
- * id 3 与科目 id 3 同号）时只能猜，而猜错表现为「触发器显示另一组的名字」。
- * 用数组把层级写死在值里，选择就没有不确定性了。
- *
- * 单值仍照旧可用（未挂 children 的普通下拉、以及「值永远是子项 id」的消费端），
- * 此时按「子项优先」解释，见 {@link resolveValuePath}。
+ * 级联下拉（选项挂了 children）**必须**用这个形态；平铺下拉也可以用（等价于单值）。
+ * 层级写死在值里，选择就没有不确定性：组件不需要猜「这个 id 是哪一层的」，
+ * 一级项与子项 id 撞号（消费端两套自增序列各走各的，如类目 id 3 与科目 id 3 同号）
+ * 也不会认错组。
  */
 export type SelectValuePath = readonly [SelectValue] | readonly [SelectValue, SelectValue]
 
@@ -70,6 +71,9 @@ export interface SelectOption {
    * 级联子项（2026-12-03）：给了就是**可展开的父项** —— 鼠标悬停该项时，
    * 二级菜单贴着它的**右侧**展开（经典级联菜单：悬停一级 → 二级在右）。
    * 子项被选中时 onChange 报 level 2，并带上所属一级项的值。
+   *
+   * ⚠ 挂了 children 即进入**级联契约**：`value` / `defaultValue` 必须传路径数组
+   *   （`['一级值']` / `['一级值','子项值']`），传单值会抛错（层级无法推断）。
    */
   children?: readonly SelectChildOption[]
 }
@@ -107,27 +111,19 @@ export type SelectProps = {
   options: readonly SelectOption[]
   className?: string | undefined
   /**
-   * 当前值。两种形态：
-   *   · 单值（string | number）：与原生 select 一致，内部按字符串语义匹配。
-   *     级联模式下单值无法分辨层级，按「子项优先」解释（见 {@link resolveValuePath}）。
-   *   · 路径数组（{@link SelectValuePath}）：`['life']` = 选了一级项「生活」；
-   *     `['life', 'rent']` = 选了「生活」下的「房租」。层级由消费端声明，
-   *     一级项与子项 id 撞号也不会认错。状态建议一律存这个形态。
+   * 当前值。
+   *   · **平铺下拉**（没有 children）：传单值（string | number），与原生 select 一致，
+   *     内部按字符串语义匹配。也接受单元素路径数组（等价）。
+   *   · **级联下拉**（任一选项挂了 children）：**必须**传路径数组
+   *     （{@link SelectValuePath}）—— `['life']` 选一级项，`['life','rent']` 选它下面的子项。
+   *     层级由消费端声明，一级项与子项 id 撞号也不会认错。传单值会抛错：
+   *     单值在级联里必然有歧义，组件不猜。
    */
   value?: SelectValue | SelectValuePath | undefined
-  /** 非受控初始值，形态同 {@link SelectProps.value}。 */
+  /** 非受控初始值，形态约束同 {@link SelectProps.value}。 */
   defaultValue?: SelectValue | SelectValuePath | undefined
   onChange?: ((event: SelectChangeEvent) => void) | undefined
   disabled?: boolean | undefined
-  /**
-   * 受控展开（2026-12-03）：给了就用外部状态管开合，不给则组件自管。
-   * 消费端要程序化开合、或两个下拉联动时用。
-   */
-  open?: boolean | undefined
-  /** 展开态变化通知：受控时必给（组件只通知，不擅自改外部的 open）。 */
-  onOpenChange?: ((open: boolean) => void) | undefined
-  /** 选中后是否收起弹层（默认 true）。传 false 时选中后弹层保持展开。 */
-  closeOnChange?: boolean | undefined
   /**
    * 触发器显示的文本（2026-12-03）：给了就用它，不给按选项标签算。
    * 级联场景常用 —— 值落在子弹上时，默认显示的是它所属的一级项的名字，
@@ -175,54 +171,40 @@ function toPathTuple(path: readonly string[]): SelectValuePath {
 }
 
 /**
- * 把「值」解析成明确的选中态（2026-12-03 起有两条路径）。
+ * 把「值」解析成明确的选中态。
  *
- * **路径数组 = 消费端声明了层级，零猜测**：`['a']` 只认一级项 a（哪怕某个子项
- * 也叫 a）；`['a','b']` 只认 a 下面的子项 b。一级项与子项 id 撞号也不会认错。
+ * **两种下拉，两套契约（2026-12-03 起强制区分）**：
  *
- * **单值 = 旧行为（子项优先）**，保留给两类消费端：
- *   · 没挂 children 的普通下拉（等价于直接按一级项匹配）；
- *   · 值恒为「子项 id」的级联消费端（子项 id 在它自己的数据里唯一）。
- * 单值之所以不能两级都试，是因为撞号时无解：先试一级项会让「值=子项 id」
- * 错到别的组，先试子项会让「值=一级项 id」错到别的组。故旧行为固定子项
- * 优先，新的路径形态才是无歧义的解。
+ * · **级联下拉**（任一选项挂了非空 children）：`value` **必须是路径数组**。
+ *   `['a']` 只认一级项 a，`['a','b']` 只认 a 下面的子项 b。层级由消费端声明，
+ *   组件零猜测 —— 一级项与子项 id 撞号（消费端两套自增序列各走各的）也不会认错。
+ *   传单值直接抛错：单值在级联里必然有歧义（`'3'` 可能是类目 3，也可能是某类目
+ *   下的科目 3），猜哪一边都会在另一种用法下错到别的组，所以不允许。
  *
- * @param options - 一级选项列表。
- * @param value - 当前值（单值或路径数组）。
- * @returns 解析出的选中态；没命中返回 {@link NO_SELECTION}。
- */
-/**
- * 把「值」解析成明确的选中态（2026-12-03 起有两条路径）。
- *
- * **路径数组 = 消费端声明了层级，零猜测**：`['a']` 只认一级项 a（哪怕某个子项
- * 也叫 a）；`['a','b']` 只认 a 下面的子项 b。一级项与子项 id 撞号也不会认错。
- *
- * **单值 = 旧行为（子项优先）**，保留给两类消费端：
- *   · 没挂 children 的普通下拉（等价于直接按一级项匹配）；
- *   · 值恒为「子项 id」的级联消费端（子项 id 在它自己的数据里唯一）。
- * 单值之所以不能两级都试，是因为撞号时无解：先试一级项会让「值=子项 id」
- * 错到别的组，先试子项会让「值=一级项 id」错到别的组。故旧行为固定子项
- * 优先，新的路径形态才是无歧义的解。
+ * · **平铺下拉**（没有任何 children）：`value` 照旧传单值，与原生 select 一致。
+ *   （也接受单元素路径数组，两者等价，等价于按一级项匹配。）
  *
  * ⚠ 判据必须是**原始入参是否为数组**，不能看规整后的长度：单值 '3' 与路径
- *   ['3'] 规整后都是长度 1，混为一谈会让 ['3'] 退回子项优先（2026-12-03 实测踩到）。
+ *   ['3'] 规整后都是长度 1，混为一谈会让 ['3'] 退化成单值语义（2026-12-03 实测踩到）。
  *
  * @param options - 一级选项列表。
- * @param value - 当前值（单值或路径数组）。
- * @returns 解析出的选中态；没命中返回 {@link NO_SELECTION}。
+ * @param value - 当前值：平铺下拉为单值，级联下拉必须是路径数组。
+ * @returns 解析出的选中态；没命中或值为空返回 {@link NO_SELECTION}。
+ * @throws 级联下拉给了单值时抛错（不做有歧义的猜测）。
  */
 export function resolveValuePath(options: readonly SelectOption[], value: SelectValue | readonly SelectValue[] | undefined): ResolvedSelection {
   if (value === undefined) return NO_SELECTION
   const isPathForm = Array.isArray(value)
   const path = toPath(value)
-  if (path.length === 0) return NO_SELECTION
+  // 空值 = 未选择（'' 是 defaultValue 的默认值，也允许消费端用它表示「还没选」）
+  if (path.length === 0 || path[0] === '') return NO_SELECTION
 
-  // ── 路径形态：层级已声明，逐层精确匹配 ──────────────────────────────
+  // ── 路径形态：层级已声明，逐层精确匹配（平铺下拉也吃这个形态）──────────
   if (isPathForm) {
     const topWanted = path[0] as string
     const topIndex = options.findIndex(option => String(option.value) === topWanted && option.disabled !== true)
     if (topIndex < 0) return NO_SELECTION
-    // 长度 1 的路径 = 只选了一级项，不看子项（这正是 [ '3' ] 不被子项 3 抢的原因）
+    // 长度 1 的路径 = 只选了一级项，不看子项（这正是 ['3'] 不被子项 3 抢的原因）
     const childWanted = path[1]
     if (childWanted === undefined) {
       return { topIndex, childIndex: -1, topValue: topWanted, childValue: undefined }
@@ -233,24 +215,20 @@ export function resolveValuePath(options: readonly SelectOption[], value: Select
     return { topIndex, childIndex, topValue: topWanted, childValue: childIndex >= 0 ? childWanted : undefined }
   }
 
-  // ── 单值形态：旧行为，子项优先 ──────────────────────────────────────
+  // ── 单值形态：只有平铺下拉允许 ──────────────────────────────────────
+  const cascade = options.some(option => option.children !== undefined && option.children.length > 0)
+  if (cascade) {
+    throw new Error(
+      '[select] 级联下拉（选项挂了 children）的 value 必须是路径数组：'
+      + `一级项传 ['${String(value)}']，子项传 ['一级项值', '子项值']。`
+      + `收到单值 ${JSON.stringify(value)} —— 单值在级联里无法区分层级（一级项与子项 id 可能撞号），不做猜测。`,
+    )
+  }
   const single = path[0] as string
-  const viaChildIndex = options.findIndex(option => option.disabled !== true
-    && option.children?.some(childOption => String(childOption.value) === single) === true)
-  if (viaChildIndex >= 0) {
-    const children = options[viaChildIndex]?.children ?? []
-    return {
-      topIndex: viaChildIndex,
-      childIndex: children.findIndex(childOption => String(childOption.value) === single),
-      topValue: String(options[viaChildIndex]?.value),
-      childValue: single,
-    }
-  }
-  const directIndex = options.findIndex(option => String(option.value) === single && option.disabled !== true)
-  if (directIndex >= 0) {
-    return { topIndex: directIndex, childIndex: -1, topValue: single, childValue: undefined }
-  }
-  return NO_SELECTION
+  const topIndex = options.findIndex(option => String(option.value) === single && option.disabled !== true)
+  return topIndex >= 0
+    ? { topIndex, childIndex: -1, topValue: single, childValue: undefined }
+    : NO_SELECTION
 }
 
 /**
@@ -295,30 +273,22 @@ function walkEnabled(options: readonly { disabled?: boolean | undefined }[], fro
  * @param props.defaultValue - the uncontrolled initial value.
  * @param props.onChange - called with a native-shaped event (`event.target.value`).
  * @param props.disabled - lock the trigger and keep the list closed.
- * @param props.open - controlled expansion; the component keeps its own state when omitted.
- * @param props.onOpenChange - notified whenever the expansion state changes.
- * @param props.closeOnChange - close the list after a selection (default true).
  * @param ref - the trigger button; focus / blur 手工管理时可用.
  * @returns a wrapper span holding the trigger and its portaled option list.
  */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({
   options, className, value: valueProp, defaultValue = '', onChange, disabled = false,
-  open: openProp, onOpenChange, closeOnChange = true, valueLabel, ...rest
+  valueLabel, ...rest
 }, ref) {
-  // 非受控态存的是路径数组（用户点选时写入），受控态直接用消费端给的值。
-  // 解析统一走 resolveValuePath：单值走旧语义（子项优先），数组走声明语义。
-  const [uncontrolled, setUncontrolled] = useState<string[]>(() => toPath(defaultValue))
+  // 非受控态：**保留消费端给的原始形态**（单值 or 数组），而不是先转成数组 ——
+  // 否则级联的「单值必须抛错」检查看不到原始形态（'life' 与 ['life'] 都会变成
+  // 长度 1 的数组，2026-12-03 实测踩到）。用户点选后写入的永远是路径数组。
+  const [uncontrolled, setUncontrolled] = useState<SelectValue | readonly SelectValue[]>(() => defaultValue)
   const selection = resolveValuePath(options, valueProp === undefined ? uncontrolled : valueProp)
   // 子项命中值（触发器回溯、aria-selected 都用它）：没选子项时为 undefined。
   const activeChildValue = selection.childValue
-  // 展开态：给了 open 就受控（外部说开就开、说关就关），不给则组件自管。
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
-  const controlled = openProp !== undefined
-  const open = controlled ? openProp : uncontrolledOpen
-  const setOpen = useCallback((next: boolean): void => {
-    if (!controlled) setUncontrolledOpen(next)
-    onOpenChange?.(next)
-  }, [controlled, onOpenChange])
+  // 展开态：组件自管（外点关闭 / Escape / 点触发器三条路径都经 setOpen）。
+  const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   // ── 级联（2026-12-03）─────────────────────────────────────────────────
   // child = 当前展开子菜单的一级项 + 它的屏幕矩形 + 子弹菜单该放哪边
@@ -460,8 +430,6 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     // DOM 语义：原生 select 的 event.target.value 恒为 string，数字选项也按字符串出
     onChange?.({ target: { value: String(option.value) }, level: 1, path: [String(option.value)] })
     closeChild()
-    // closeOnChange=false：弹层保持展开，焦点也留给外部处置（这里不抢回触发器）。
-    if (!closeOnChange) return
     setOpen(false)
     // 点击路径焦点会落在条目按钮（Chromium）上，弹层一收焦点就悬空；归还触发器。
     const trigger = triggerRef.current
@@ -496,7 +464,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     openChildFor(option, index, node.getBoundingClientRect(), false)
   }
 
-  /** 选中子项：一二级一起收（closeOnChange=false 时保持展开），焦点归还触发器。 */
+  /** 选中子项：一二级一起收，焦点归还触发器。 */
   const commitChild = (childOption: SelectChildOption, parent: SelectOption): void => {
     if (childOption.disabled === true) return
     const topValue = String(parent.value)
@@ -511,8 +479,6 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       path,
     })
     closeChild()
-    // closeOnChange=false：与一级项选中同语义，弹层保持展开、焦点留给外部处置。
-    if (!closeOnChange) return
     setOpen(false)
     const trigger = triggerRef.current
     if (trigger !== null && document.activeElement !== trigger) focusWithoutRing(trigger, { preventScroll: true })

@@ -39,6 +39,7 @@ const CASCADE_OPTIONS = [
  * 撞号演示数据（2026-12-03）：类目 id 与科目 id 各是自增序列，会撞。
  * 这里类目 3「教育」与科目 3「房租」同号 —— 单值 "3" 无法分辨是哪一层，
  * 路径 ["3"] 与 ["1","3"] 则写明层级，零歧义。
+ * 注意：级联下拉传单值会直接抛错（契约要求路径形态），所以下面全部传数组。
  */
 const COLLIDING_OPTIONS = [
   { value: '1', label: '生活', children: [{ value: '3', label: '房租' }] },
@@ -64,8 +65,8 @@ function SelectCascadeSection() {
     <Demo id="select-cascade" title="Select（级联子菜单）" code={`import { Select } from '../ui/select.tsx'
 
 // 一级项挂 children：鼠标悬停该项，子弹菜单贴着它的**右侧**展开（经典级联菜单）。
-// value 用**路径数组**：['life'] = 选了一级项，['life','rent'] = 选了它下面的子项。
-// 层级写在值里，一级项与子项 id 撞号也不会认错组（单值形态只能猜）。
+// 级联下拉的 value **必须**用路径数组：['life'] = 选了一级项，['life','rent'] = 选子项。
+// 层级写在值里，一级项与子项 id 撞号也不会认错组；传单值会抛错（不做有歧义的猜测）。
 <Select
   value={path}                                  // ['life','rent']
   valueLabel={label}                            // 触发器文本交给消费端
@@ -106,45 +107,6 @@ function SelectCascadeSection() {
           （改成 ['1','3'] 会切到「生活/房租」）
         </div>
         <Button size="sm" variant="outline" onClick={() => setCollide(['1', '3'])}>切到 ['1','3']</Button>
-      </div>
-    </Demo>
-  )
-}
-
-function SelectControlledSection() {
-  const [category, setCategory] = useState('life')
-  const [open, setOpen] = useState(false)
-  const [keepOpen, setKeepOpen] = useState('life')
-  return (
-    <Demo id="select-controlled" title="Select（受控展开 / 保持展开）" code={`import { Select } from '../ui/select.tsx'
-
-// open + onOpenChange：把开合交给外部状态（程序化开合、两个下拉联动都用它）
-<Select value={v} open={open} onOpenChange={setOpen} onChange={…} options={…} />
-<Button onClick={() => setOpen(true)}>程序化展开</Button>
-
-// closeOnChange={false}：选中后弹层不收起（多选式连选、双栏联动）
-<Select value={v} closeOnChange={false} onChange={…} options={…} />`}>
-      <div style={{ width: 240, display: 'flex', flexDirection: 'column', gap: 'var(--dsh-space-8)', alignItems: 'flex-start' }}>
-        <Select
-          value={category}
-          open={open}
-          onOpenChange={setOpen}
-          onChange={(event) => setCategory(event.target.value)}
-          options={CASCADE_OPTIONS.map(({ value, label }) => ({ value, label }))}
-        />
-        <Button size="sm" variant="outline" onClick={() => setOpen(true)}>程序化展开</Button>
-        <div style={{ fontSize: 12, color: 'var(--dsw-alias-label-secondary)' }}>
-          open={String(open)}（点触发器只会通知 onOpenChange，由外部状态决定开合）
-        </div>
-        <Select
-          value={keepOpen}
-          closeOnChange={false}
-          onChange={(event) => setKeepOpen(event.target.value)}
-          options={CASCADE_OPTIONS.map(({ value, label }) => ({ value, label }))}
-        />
-        <div style={{ fontSize: 12, color: 'var(--dsw-alias-label-secondary)' }}>
-          closeOnChange=false：选中后弹层保持展开（选中项 {keepOpen}）
-        </div>
       </div>
     </Demo>
   )
@@ -312,7 +274,6 @@ export const inputSections: DemoSection = {
   items: [
     { id: 'select', title: 'Select' },
     { id: 'select-cascade', title: 'Select（级联子菜单）' },
-    { id: 'select-controlled', title: 'Select（受控展开 / 保持展开）' },
     { id: 'combobox', title: 'Combobox' },
     { id: 'slider', title: 'Slider' },
     { id: 'radio-group', title: 'RadioGroup' },
@@ -325,7 +286,6 @@ export const inputSections: DemoSection = {
     <>
       <SelectSection />
       <SelectCascadeSection />
-      <SelectControlledSection />
       <ComboboxSection />
       <SliderSection />
       <RadioGroupSection />
