@@ -31,7 +31,7 @@ type RenderProps = {
   defaultValue?: string | number
   options?: SelectOption[]
   disabled?: boolean
-  onChange?: (event: { target: { value: string } }) => void
+  onChange?: (event: { target: { value: string }; level?: 1 | 2; parentValue?: string }) => void
   open?: boolean
   onOpenChange?: (open: boolean) => void
   closeOnChange?: boolean
@@ -57,6 +57,24 @@ function renderSelect(props: RenderProps = {}): void {
 function trigger(): HTMLElement { return document.querySelector('[role="combobox"]')! }
 function listbox(): HTMLElement | null { return document.querySelector('[role="listbox"]') }
 function options(): NodeListOf<HTMLElement> { return document.querySelectorAll('[role="option"]') }
+
+/** 全部 listbox（一级列表 + 级联二级菜单）。 */
+function boxes(): HTMLElement[] { return Array.from(document.querySelectorAll('[role="listbox"]')) }
+/** 一级列表里的选项。 */
+function levelOptions(): HTMLElement[] {
+  const box = boxes()[0]
+  return box === undefined ? [] : Array.from(box.querySelectorAll('[role="option"]'))
+}
+/** 级联二级菜单里的选项。 */
+function childOptions(): HTMLElement[] {
+  const box = boxes()[1]
+  return box === undefined ? [] : Array.from(box.querySelectorAll('[role="option"]'))
+}
+
+/** 派发 mouseover（React 的 onMouseEnter 由它派生）。 */
+function hover(element: HTMLElement): void {
+  act(() => { element.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })) })
+}
 
 function activeLabel(): string | null {
   const id = trigger().getAttribute('aria-activedescendant')
@@ -309,5 +327,104 @@ describe('select 受控展开与级联（2026-12-03）', () => {
     act(() => { document.querySelectorAll('[role="option"]')[1]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
 
     expect(document.querySelectorAll('[role="listbox"]').length).toBe(2)
+  })
+})
+
+// ── 级联子菜单（2026-12-03）：悬停一级 → 二级贴着它右侧展开 ─────────────────
+
+const CASCADE_OPTIONS: SelectOption[] = [
+  { value: 'life', label: '生活', children: [{ value: 'rent', label: '房租' }, { value: 'water', label: '水电' }] },
+  { value: 'study', label: '教育', children: [{ value: 'tuition', label: '学费' }] },
+  { value: 'other', label: '其它' },
+]
+
+describe('select 级联子菜单（2026-12-03）', () => {
+  it('悬停可展开的一级项：二级菜单在右侧弹出，列的是它的子项', () => {
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    open()
+    expect(boxes().length).toBe(1)
+
+    hover(levelOptions()[0]!)
+
+    expect(boxes().length).toBe(2)
+    expect(childOptions().map(o => o.textContent)).toEqual(['房租', '水电'])
+  })
+
+  it('悬停换一级项：二级菜单换成它的那组', () => {
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    open()
+    hover(levelOptions()[0]!)
+    expect(childOptions().length).toBe(2)
+
+    hover(levelOptions()[1]!)
+
+    expect(boxes().length).toBe(2)
+    expect(childOptions().map(o => o.textContent)).toEqual(['学费'])
+  })
+
+  it('悬停没有子项的一级项：二级菜单收掉（指针宽限 200ms 后）', async () => {
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other' })
+    open()
+    hover(levelOptions()[0]!)
+    expect(boxes().length).toBe(2)
+
+    hover(levelOptions()[2]!)
+    await new Promise(resolve => setTimeout(resolve, 260))
+
+    expect(boxes().length).toBe(1)
+  })
+
+  it('点子项：onChange 报 level 2 并带上父项的值，两级一起收', () => {
+    let event: { target: { value: string }; level?: 1 | 2; parentValue?: string } | null = null
+    renderSelect({
+      options: CASCADE_OPTIONS,
+      defaultValue: 'other',
+      onChange: (e) => { event = e },
+    })
+    open()
+    hover(levelOptions()[0]!)
+    act(() => { childOptions()[1]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+
+    expect(event?.target.value).toBe('water')
+    expect(event?.level).toBe(2)
+    expect(event?.parentValue).toBe('life')
+    expect(boxes().length).toBe(0)
+  })
+
+  it('点一级项：onChange 报 level 1', () => {
+    let event: { target: { value: string }; level?: 1 | 2 } | null = null
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'other', onChange: (e) => { event = e } })
+    open()
+    act(() => { levelOptions()[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+
+    expect(event?.target.value).toBe('life')
+    expect(event?.level).toBe(1)
+  })
+
+  it('值落在子项上时：触发器显示一级项的名字，一级行呈选中态', () => {
+    renderSelect({ options: CASCADE_OPTIONS, value: 'rent' })
+    expect(trigger().textContent).toContain('生活')
+
+    open()
+    expect(levelOptions()[0]!.getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('键盘：ArrowRight 进子菜单，Enter 选中子项', () => {
+    let event: { target: { value: string }; level?: 1 | 2 } | null = null
+    renderSelect({ options: CASCADE_OPTIONS, defaultValue: 'life', onChange: (e) => { event = e } })
+    open()
+    expect(boxes().length).toBe(1)
+
+    key('ArrowRight')
+    expect(boxes().length).toBe(2)
+    // 焦点进了子菜单（子菜单第一项拿焦点）
+    expect(document.activeElement?.textContent).toBe('房租')
+
+    key('ArrowDown', childOptions()[0]!)
+    key('Enter', childOptions()[1]!)
+
+    expect(event?.target.value).toBe('water')
+    expect(event?.level).toBe(2)
+    expect(boxes().length).toBe(0)
   })
 })

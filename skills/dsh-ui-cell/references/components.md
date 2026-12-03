@@ -743,7 +743,7 @@ props：`page` / `totalPages` / `onPageChange` / `siblingCount` / `className`
 
 ### Select
 
-自绘下拉：弹层 portal 到 body（041 起替代原生 select），listbox 语义与键盘走查齐全，外观对齐 Input
+自绘下拉：弹层 portal 到 body（041 起替代原生 select），listbox 语义与键盘走查齐全，外观对齐 Input；2026-12-03 起支持级联子菜单（一级项挂 children，悬停贴右侧展开二级）
 
 ```tsx
 import { Select } from '../ui/select.tsx'
@@ -754,7 +754,7 @@ import { Select } from '../ui/select.tsx'
 
 props：`options` / `className` / `value` / `defaultValue` / `onChange` / `disabled` / `open` / `onOpenChange` / `closeOnChange`
 
-依赖：`anchored-position` / `dismiss-on-outside-pointer` / `keyboard-composition` / `focus`（`add` 自动带上）
+依赖：`anchored-position` / `dismiss-on-outside-pointer` / `keyboard-composition` / `focus` / `pointer-grace`（`add` 自动带上）
 
 ### Combobox
 

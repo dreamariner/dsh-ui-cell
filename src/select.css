@@ -101,6 +101,37 @@
   color: var(--dsw-alias-label-primary);
 }
 
+/* 条目文字：单行省略（级联项右侧要放箭头，文字得能自己收缩）。 */
+.optionLabel {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 级联：可展开的一级项 —— 文字占位、右侧留一个箭头，提示它右边还有一层。 */
+.optionParent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dsh-space-8);
+}
+
+.optionParent .optionLabel {
+  flex: 1 1 0;
+}
+
+.optionChevron {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* 级联二级菜单：同款面板，贴在被悬停那一行的右边（层级在一级列表之上）。 */
+.listChild {
+  z-index: 1101;
+}
+
 /* 悬停与键盘激活同底色；选中项不吃这两态（红线 10：避免「白字压浅底」的脏中间态）。 */
 .option:hover:not([aria-selected='true']),
 .option[data-active]:not([aria-selected='true']) {

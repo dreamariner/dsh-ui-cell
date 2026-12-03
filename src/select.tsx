@@ -15,6 +15,13 @@
 // ledger 迁移实证 number 选项是常态）；options 新增 disabled 字段（原生 option 的
 // disabled 同义）。ref 指向触发按钮，focus() 等焦点操作可用；原生 select 的
 // .value 读取不再有意义。
+//
+// 级联子菜单（2026-12-03，issue 047）：options[].children 挂上子弹后，一级项
+// 变成「可展开的父项」—— 鼠标悬停该项，子弹菜单贴着它的**右侧**展开（顶边对齐
+// 那一行，经典级联菜单的落位），换一级项子弹跟着换，移出有 200ms 指针宽限
+// （Menu 家族同款）。选子弹时 onChange 报 level 2 并带 parentValue；触发器显示的
+// 仍是一级项的名字（值落在子弹上时回溯到它所属的一级项）。
+//
 // 锚定 / 外点关闭 / composition / 焦点归还复用本仓的官方行为模块。
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { Select } from './select.tsx'
@@ -30,9 +37,10 @@ import clsx from 'clsx'
 import css from './select.css'
 import { useAnchoredPosition } from './use-anchored-position.ts'
 import { useDismissOnOutsidePointer } from './use-dismiss-on-outside-pointer.ts'
+import { usePointerGrace } from './pointer-grace.ts'
 import { observeComposition } from './keyboard-composition.ts'
 import { focusWithoutRing } from './focus.ts'
-import { IconChevronDownOutlineRegular } from './icons.tsx'
+import { IconChevronDownOutlineRegular, IconChevronRightOutlineRegular } from './icons.tsx'
 
 /** One option of a {@link Select}. */
 export interface SelectOption {
@@ -41,12 +49,33 @@ export interface SelectOption {
   label: string
   /** 该项拒绝选中（原生 option 的 disabled 同义）：键盘走查跳过、点击无效。 */
   disabled?: boolean
+  /**
+   * 级联子项（2026-12-03）：给了就是**可展开的父项** —— 鼠标悬停该项时，
+   * 二级菜单贴着它的**右侧**展开（经典级联菜单：悬停一级 → 二级在右）。
+   * 子项被选中时 onChange 报 level 2，并带上所属一级项的值。
+   */
+  children?: readonly SelectChildOption[]
+}
+
+/** 级联的二级选项：悬停一级项后弹在它右侧的那组。 */
+export interface SelectChildOption {
+  /** 与原生 option 一致接受 number（DOM 语义：取值时恒为 string）。 */
+  value: string | number
+  label: string
+  /** 该项拒绝选中：点击无效、键盘走查跳过。 */
+  disabled?: boolean
 }
 
 /** 兼容原生 onChange 的事件形状：消费端读 event.target.value，代码不用改。
- *  target.value 恒为 string（DOM 语义），消费端要数字自己 Number()。 */
+ *  target.value 恒为 string（DOM 语义），消费端要数字自己 Number()。
+ *  ⚠ level / parentValue 是级联附加位：没给选项挂 children 时 level 恒为 1、
+ *    parentValue 恒为 undefined（旧消费端不读这两位，行为一字不变）。 */
 export interface SelectChangeEvent {
   target: { value: string }
+  /** 选中的层级：1 = 一级项；2 = 级联子项。 */
+  level?: 1 | 2
+  /** 级联子项所属的一级项的值（level 2 时有值）。 */
+  parentValue?: string
 }
 
 export type SelectProps = {
@@ -60,15 +89,12 @@ export type SelectProps = {
   disabled?: boolean | undefined
   /**
    * 受控展开（2026-12-03）：给了就用外部状态管开合，不给则组件自管。
-   * 级联双栏（上级列表保持展开、下级列表同时弹出）这类联动场景用。
+   * 消费端要程序化开合、或两个下拉联动时用。
    */
   open?: boolean | undefined
   /** 展开态变化通知：受控时必给（组件只通知，不擅自改外部的 open）。 */
   onOpenChange?: ((open: boolean) => void) | undefined
-  /**
-   * 选中后是否收起弹层（默认 true）。级联场景传 false：上级列表保持展开，
-   * 下级列表同时弹出（一次点完上级 + 下级）。
-   */
+  /** 选中后是否收起弹层（默认 true）。传 false 时选中后弹层保持展开。 */
   closeOnChange?: boolean | undefined
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onChange' | 'value' | 'defaultValue' | 'disabled' | 'type'>
 
@@ -82,7 +108,7 @@ const TYPEAHEAD_RESET_MS = 500
  * 打开态的键盘走查：箭头跳到最近的可用项并环绕，Home / End 到首尾可用项
  * （对齐 SegmentedControl 的 WAI-ARIA tabs 标准，纵向键位）。
  */
-function walkEnabled(options: readonly SelectOption[], from: number, key: WalkKey): number {
+function walkEnabled(options: readonly { disabled?: boolean | undefined }[], from: number, key: WalkKey): number {
   const count = options.length
   if (key === 'Home') {
     for (let i = 0; i < count; i += 1) if (options[i]?.disabled !== true) return i
@@ -130,8 +156,15 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     onOpenChange?.(next)
   }, [controlled, onOpenChange])
   const [active, setActive] = useState(-1)
+  // ── 级联（2026-12-03）─────────────────────────────────────────────────
+  // child = 当前展开子菜单的一级项 + 它的屏幕矩形（子菜单贴着它的右侧展开）；
+  // childActive = 子菜单里的键盘激活项；childFocus = 是否要把焦点送进子菜单。
+  const [child, setChild] = useState<{ option: SelectOption; rect: DOMRect } | null>(null)
+  const [childActive, setChildActive] = useState(-1)
+  const [childFocus, setChildFocus] = useState(false)
   const rootRef = useRef<HTMLSpanElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const childPanelRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
   const typeBufferRef = useRef('')
   const typedAtRef = useRef(0)
@@ -152,10 +185,34 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   }, [open])
 
   const selected = options.find(option => String(option.value) === value)
+  // 级联：值落在子项上时，触发器显示它所属的一级项的名字（触发器管的是一级项）。
+  const parentOfSelected = options.find(option => option.children?.some(childOption => String(childOption.value) === value))
+  const displayLabel = selected?.label ?? parentOfSelected?.label ?? ''
   const position = useAnchoredPosition({ open, anchorRef: rootRef, panelRef, side: 'bottom', align: 'start', gap: 4, margin: 8, minWidthFromAnchor: true })
   // 外点关闭只认 pointerdown：滚轮滚动不收起，弹层由锚定钩子实时跟随
   // （2026-11-29 决策：非模态 + 跟随重锚，与 combobox / popover 家族一致，见 issue 041）。
   useDismissOnOutsidePointer(rootRef, open, setOpen, panelRef)
+
+  // ── 级联的子菜单 ──────────────────────────────────────────────────────
+  const closeChild = useCallback((): void => {
+    setChild(null)
+    setChildActive(-1)
+  }, [])
+  // 指针从一级项移到右侧子菜单要跨一道缝：宽限 200ms 让它走得到（Menu 家族同款）。
+  const { arm: armChildClose, cancel: cancelChildClose } = usePointerGrace(closeChild)
+  // 子菜单锚在被悬停的那一行右边、顶边对齐那一行（经典级联菜单的落位）。
+  const childPosition = useAnchoredPosition({
+    open: child !== null,
+    anchorRef: rootRef,
+    panelRef: childPanelRef,
+    side: 'right',
+    align: 'start',
+    gap: 4,
+    margin: 8,
+    getAnchorRect: () => child?.rect ?? null,
+  })
+  // 子菜单的外点关闭：点它自己内部不算，点别处（含一级列表）收掉。
+  useDismissOnOutsidePointer(childPanelRef, child !== null, closeChild, childPanelRef)
 
   // IME composition 守卫：合成期间的 keydown（keyCode 229）不参与走查与 typeahead。
   useEffect(() => {
@@ -171,6 +228,14 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     if (node instanceof HTMLElement && typeof node.scrollIntoView === 'function') node.scrollIntoView({ block: 'nearest' })
   }, [open, active])
 
+  // 键盘走进子菜单：把焦点送进子菜单的第一项（鼠标悬停不抢焦点）。
+  useEffect(() => {
+    if (child === null || !childFocus) return
+    const first = childPanelRef.current?.querySelector<HTMLButtonElement>('button:not([aria-disabled="true"])')
+    first?.focus()
+    setChildFocus(false)
+  }, [child, childFocus])
+
   // 转发的 ref 指向触发按钮；类型保持 HTMLSelectElement（消费端既有的 useRef 类型不断）。
   const setTriggerRef = (node: HTMLButtonElement | null): void => {
     triggerRef.current = node
@@ -183,6 +248,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     const selectedIndex = options.findIndex(option => String(option.value) === value && option.disabled !== true)
     const initial = selectedIndex >= 0 ? selectedIndex : options.findIndex(option => option.disabled !== true)
     setActive(initial)
+    closeChild()
     setOpen(true)
   }
 
@@ -190,14 +256,72 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     if (option.disabled === true) return
     setUncontrolled(String(option.value))
     // DOM 语义：原生 select 的 event.target.value 恒为 string，数字选项也按字符串出
-    onChange?.({ target: { value: String(option.value) } })
-    // 级联场景（closeOnChange=false）：上级列表保持展开，下级列表同时弹出，
-    // 焦点也留给外部处置（这里不抢回触发器）。
+    onChange?.({ target: { value: String(option.value) }, level: 1 })
+    closeChild()
+    // closeOnChange=false：弹层保持展开，焦点也留给外部处置（这里不抢回触发器）。
     if (!closeOnChange) return
     setOpen(false)
     // 点击路径焦点会落在条目按钮（Chromium）上，弹层一收焦点就悬空；归还触发器。
     const trigger = triggerRef.current
     if (trigger !== null && document.activeElement !== trigger) focusWithoutRing(trigger, { preventScroll: true })
+  }
+
+  // ── 级联的动作 ────────────────────────────────────────────────────────
+  /** 展开某个一级项的子菜单：矩形取那一行在屏幕上的位置（子菜单贴它右侧）。 */
+  const openChildFor = (option: SelectOption, rect: DOMRect, focus: boolean): void => {
+    cancelChildClose()
+    setChild({ option, rect })
+    const children = option.children ?? []
+    const selectedChild = children.findIndex(childOption => String(childOption.value) === value && childOption.disabled !== true)
+    setChildActive(selectedChild >= 0 ? selectedChild : children.findIndex(childOption => childOption.disabled !== true))
+    if (focus) setChildFocus(true)
+  }
+
+  /** 键盘在一级列表里换了人：子菜单跟着换（该项没有子项就收掉）。 */
+  const syncChildToActive = (index: number): void => {
+    const option = options[index]
+    if (option === undefined) return
+    if (option.children === undefined || option.children.length === 0) {
+      armChildClose()
+      return
+    }
+    const node = panelRef.current?.children[index]
+    if (!(node instanceof HTMLElement)) return
+    openChildFor(option, node.getBoundingClientRect(), false)
+  }
+
+  /** 选中子项：一二级一起收，焦点归还触发器。 */
+  const commitChild = (childOption: SelectChildOption, parent: SelectOption): void => {
+    if (childOption.disabled === true) return
+    setUncontrolled(String(childOption.value))
+    onChange?.({
+      target: { value: String(childOption.value) },
+      level: 2,
+      parentValue: String(parent.value),
+    })
+    closeChild()
+    setOpen(false)
+    const trigger = triggerRef.current
+    if (trigger !== null && document.activeElement !== trigger) focusWithoutRing(trigger, { preventScroll: true })
+  }
+
+  /** 子菜单里的键盘走查：上下走位、Enter 选中、Esc / 左方向键退回一级。 */
+  const handleChildKeyDown = (event: ReactKeyboardEvent<HTMLElement>): void => {
+    if (child === null) return
+    const children = child.option.children ?? []
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
+      event.preventDefault()
+      setChildActive(current => walkEnabled(children, current, event.key as WalkKey))
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      const picked = children[childActive]
+      if (picked !== undefined) commitChild(picked, child.option)
+    } else if (event.key === 'Escape' || event.key === 'ArrowLeft') {
+      event.preventDefault()
+      closeChild()
+      const trigger = triggerRef.current
+      if (trigger !== null) focusWithoutRing(trigger, { preventScroll: true })
+    }
   }
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLElement>): void => {
@@ -212,7 +336,18 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
       event.preventDefault()
-      setActive(current => walkEnabled(options, current, event.key as WalkKey))
+      const next = walkEnabled(options, active, event.key as WalkKey)
+      setActive(next)
+      // 子菜单跟着走（经典级联：走查到谁，它的二级就开谁）
+      syncChildToActive(next)
+    } else if (event.key === 'ArrowRight') {
+      // 右方向键：进子菜单（悬停展开的那一级）
+      const option = options[active]
+      if (option !== undefined && option.children !== undefined && option.children.length > 0) {
+        event.preventDefault()
+        const node = panelRef.current?.children[active]
+        if (node instanceof HTMLElement) openChildFor(option, node.getBoundingClientRect(), true)
+      }
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       const option = options[active]
@@ -221,6 +356,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       // preventDefault：modal-layer 的 bubble 监听看到 defaultPrevented 就让路，
       // 弹层在 Modal 内时 Escape 只关弹层不关 Modal（官方 Menu 的同款机制）。
       event.preventDefault()
+      // 子菜单开着时 Escape 只关子菜单（焦点在子菜单里时走子菜单自己的处理）
+      if (child !== null) { closeChild(); return }
       setOpen(false)
     } else if (event.key === 'Tab') {
       setOpen(false) // 让焦点自然离开，弹层跟着收
@@ -258,26 +395,71 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         onClick={() => (open ? setOpen(false) : openPopup())}
         onKeyDown={handleKeyDown}
       >
-        <span className={css.value}>{selected?.label ?? ''}</span>
+        <span className={css.value}>{displayLabel}</span>
         <IconChevronDownOutlineRegular size={14} className={clsx(css.chevron, open && css.chevronOpen)} />
       </button>
       {open && createPortal(
         <div ref={panelRef} id={listId} role="listbox" className={css.list}
           style={position ?? undefined} onKeyDown={handleKeyDown}>
-          {options.map((option, index) => (
+          {options.map((option, index) => {
+            const hasChildren = option.children !== undefined && option.children.length > 0
+            // 选中态：一级项本身命中，或它下面的子项命中（值落在子项上时，一级项算选中）
+            const optionSelected = String(option.value) === value
+              || option.children?.some(childOption => String(childOption.value) === value) === true
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="option"
+                id={`${listId}-${index}`}
+                aria-selected={optionSelected}
+                aria-disabled={option.disabled === true || undefined}
+                aria-haspopup={hasChildren ? 'listbox' : undefined}
+                data-active={index === active || undefined}
+                className={clsx(css.option, hasChildren && css.optionParent)}
+                onMouseEnter={(event) => {
+                  if (option.disabled === true) return
+                  setActive(index)
+                  // 悬停可展开的一级项：二级菜单贴着它的右侧开（经典级联）
+                  if (hasChildren) openChildFor(option, event.currentTarget.getBoundingClientRect(), false)
+                  else armChildClose()
+                }}
+                onMouseLeave={() => { if (hasChildren) armChildClose() }}
+                onClick={() => commit(option)}
+              >
+                <span className={css.optionLabel}>{option.label}</span>
+                {hasChildren && <IconChevronRightOutlineRegular size={12} className={css.optionChevron} />}
+              </button>
+            )
+          })}
+        </div>,
+        document.body,
+      )}
+      {/* 级联二级菜单：贴着被悬停/激活的那一行的右侧，顶边对齐那一行 */}
+      {child !== null && createPortal(
+        <div
+          ref={childPanelRef}
+          role="listbox"
+          aria-label={child.option.label}
+          className={clsx(css.list, css.listChild)}
+          style={childPosition ?? undefined}
+          onMouseEnter={cancelChildClose}
+          onMouseLeave={armChildClose}
+          onKeyDown={handleChildKeyDown}
+        >
+          {child.option.children?.map((childOption, index) => (
             <button
-              key={option.value}
+              key={childOption.value}
               type="button"
               role="option"
-              id={`${listId}-${index}`}
-              aria-selected={String(option.value) === value}
-              aria-disabled={option.disabled === true || undefined}
-              data-active={index === active || undefined}
+              aria-selected={String(childOption.value) === value}
+              aria-disabled={childOption.disabled === true || undefined}
+              data-active={index === childActive || undefined}
               className={css.option}
-              onMouseEnter={() => { if (option.disabled !== true) setActive(index) }}
-              onClick={() => commit(option)}
+              onMouseEnter={() => { if (childOption.disabled !== true) setChildActive(index) }}
+              onClick={() => commitChild(childOption, child.option)}
             >
-              {option.label}
+              {childOption.label}
             </button>
           ))}
         </div>,
