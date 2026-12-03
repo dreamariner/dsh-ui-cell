@@ -20,10 +20,10 @@
 //   import { Select } from './select.tsx'
 //   <Select value={value} onChange={(event) => setValue(event.target.value)}
 //   options={[{ value: 'all', label: '全部' }, …]} />
-//   props：options / className / value / defaultValue / onChange / disabled
+//   props：options / className / value / defaultValue / onChange / disabled / open / onOpenChange / closeOnChange
 // ────────────────────────────────────────────────────────────────────────
 
-import { forwardRef, useEffect, useId, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import clsx from 'clsx'
@@ -58,6 +58,18 @@ export type SelectProps = {
   defaultValue?: string | number | undefined
   onChange?: ((event: SelectChangeEvent) => void) | undefined
   disabled?: boolean | undefined
+  /**
+   * 受控展开（2026-12-03）：给了就用外部状态管开合，不给则组件自管。
+   * 级联双栏（上级列表保持展开、下级列表同时弹出）这类联动场景用。
+   */
+  open?: boolean | undefined
+  /** 展开态变化通知：受控时必给（组件只通知，不擅自改外部的 open）。 */
+  onOpenChange?: ((open: boolean) => void) | undefined
+  /**
+   * 选中后是否收起弹层（默认 true）。级联场景传 false：上级列表保持展开，
+   * 下级列表同时弹出（一次点完上级 + 下级）。
+   */
+  closeOnChange?: boolean | undefined
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'onChange' | 'value' | 'defaultValue' | 'disabled' | 'type'>
 
 /** The keys that walk the open listbox, per the WAI-ARIA listbox pattern. */
@@ -96,16 +108,27 @@ function walkEnabled(options: readonly SelectOption[], from: number, key: WalkKe
  * @param props.defaultValue - the uncontrolled initial value.
  * @param props.onChange - called with a native-shaped event (`event.target.value`).
  * @param props.disabled - lock the trigger and keep the list closed.
+ * @param props.open - controlled expansion; the component keeps its own state when omitted.
+ * @param props.onOpenChange - notified whenever the expansion state changes.
+ * @param props.closeOnChange - close the list after a selection (default true).
  * @param ref - the trigger button; focus / blur 手工管理时可用.
  * @returns a wrapper span holding the trigger and its portaled option list.
  */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({
-  options, className, value: valueProp, defaultValue = '', onChange, disabled = false, ...rest
+  options, className, value: valueProp, defaultValue = '', onChange, disabled = false,
+  open: openProp, onOpenChange, closeOnChange = true, ...rest
 }, ref) {
   const [uncontrolled, setUncontrolled] = useState(() => String(defaultValue))
   // 受控值统一转 string 再比对（原生 select 的 DOM 语义：value 恒按字符串匹配）
   const value = valueProp === undefined ? uncontrolled : String(valueProp)
-  const [open, setOpen] = useState(false)
+  // 展开态：给了 open 就受控（外部说开就开、说关就关），不给则组件自管。
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
+  const controlled = openProp !== undefined
+  const open = controlled ? openProp : uncontrolledOpen
+  const setOpen = useCallback((next: boolean): void => {
+    if (!controlled) setUncontrolledOpen(next)
+    onOpenChange?.(next)
+  }, [controlled, onOpenChange])
   const [active, setActive] = useState(-1)
   const rootRef = useRef<HTMLSpanElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -114,6 +137,19 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   const typedAtRef = useRef(0)
   const compositionRef = useRef<ReturnType<typeof observeComposition> | null>(null)
   const listId = useId()
+
+  // 开合瞬间定初始激活项：受控展开时外部把 open 置 true 也得算（不能只靠 openPopup）。
+  // 依赖只挂 open：options / value 走 ref 读最新，消费端每次渲染换新数组也不会不停重置。
+  const optionsRef = useRef(options)
+  optionsRef.current = options
+  const valueRef = useRef(value)
+  valueRef.current = value
+  useLayoutEffect(() => {
+    if (!open) return
+    const list = optionsRef.current
+    const selectedIndex = list.findIndex(option => String(option.value) === valueRef.current && option.disabled !== true)
+    setActive(selectedIndex >= 0 ? selectedIndex : list.findIndex(option => option.disabled !== true))
+  }, [open])
 
   const selected = options.find(option => String(option.value) === value)
   const position = useAnchoredPosition({ open, anchorRef: rootRef, panelRef, side: 'bottom', align: 'start', gap: 4, margin: 8, minWidthFromAnchor: true })
@@ -155,6 +191,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     setUncontrolled(String(option.value))
     // DOM 语义：原生 select 的 event.target.value 恒为 string，数字选项也按字符串出
     onChange?.({ target: { value: String(option.value) } })
+    // 级联场景（closeOnChange=false）：上级列表保持展开，下级列表同时弹出，
+    // 焦点也留给外部处置（这里不抢回触发器）。
+    if (!closeOnChange) return
     setOpen(false)
     // 点击路径焦点会落在条目按钮（Chromium）上，弹层一收焦点就悬空；归还触发器。
     const trigger = triggerRef.current

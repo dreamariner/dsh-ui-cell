@@ -8,7 +8,7 @@
 // 环境：jsdom（vitest.config.ts 已设）；scrollIntoView 在 jsdom 不存在，组件侧已做存在性守卫。
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { act, createElement } from 'react'
+import { act, createElement, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { Modal, Select, type SelectOption } from '../src/index.ts'
 
@@ -32,6 +32,9 @@ type RenderProps = {
   options?: SelectOption[]
   disabled?: boolean
   onChange?: (event: { target: { value: string } }) => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  closeOnChange?: boolean
 }
 
 function renderWith(props: RenderProps): void {
@@ -231,5 +234,80 @@ describe('select 自绘弹层（issue 041）', () => {
     expect(listbox()).toBeNull()
     expect(closed).toBe(false)
     expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+  })
+})
+
+// ── 受控展开（2026-12-03）：级联双栏要靠它把两级列表串起来 ─────────────────
+
+/** 级联双栏：上级列表保持展开，选中上级后下级列表同时弹出。 */
+function CascadePair(): JSX.Element {
+  const [category, setCategory] = useState('a')
+  const [subjectOpen, setSubjectOpen] = useState(false)
+  return createElement('div', null,
+    createElement(Select, {
+      options: [{ value: 'a', label: 'Alpha' }, { value: 'c', label: 'Gamma' }],
+      value: category,
+      closeOnChange: false,
+      onChange: (event: { target: { value: string } }) => {
+        setCategory(event.target.value)
+        setSubjectOpen(true)
+      },
+    }),
+    createElement(Select, {
+      options: [{ value: 'x', label: 'Xi' }, { value: 'y', label: 'Yi' }],
+      value: 'x',
+      open: subjectOpen,
+      onOpenChange: setSubjectOpen,
+    }),
+  )
+}
+
+describe('select 受控展开与级联（2026-12-03）', () => {
+  it('受控 open：外部给 true 直接展开，初始激活项照常落在选中项上', () => {
+    renderSelect({ value: 'a', open: true })
+    expect(listbox()).not.toBeNull()
+    expect(trigger().getAttribute('aria-expanded')).toBe('true')
+    expect(activeLabel()).toBe('Alpha')
+  })
+
+  it('受控 open：组件点触发器只通知不改外部状态（外部说开就开、说关就关）', () => {
+    const notices: boolean[] = []
+    renderSelect({ value: 'a', open: true, onOpenChange: (next) => { notices.push(next) } })
+
+    open() // 点触发器：组件请求关闭
+
+    expect(notices).toEqual([false])
+    expect(listbox()).not.toBeNull() // 外部没改 open，弹层仍在
+  })
+
+  it('受控 open 跟着外部走：外部关掉，弹层收', () => {
+    renderSelect({ value: 'a', open: true })
+    renderWith({ value: 'a', open: false })
+    expect(listbox()).toBeNull()
+  })
+
+  it('closeOnChange=false：选中后弹层不收起（上级列表保持展开）', () => {
+    renderSelect({ value: 'a', closeOnChange: false })
+    open()
+    act(() => { options()[2]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+
+    expect(changed).toBe('c')
+    expect(listbox()).not.toBeNull()
+  })
+
+  it('级联：上级选中后列表不收，下级列表同时弹出（两级列表同时在场）', () => {
+    container = document.createElement('div')
+    document.body.append(container)
+    root = createRoot(container)
+    act(() => { root?.render(createElement(CascadePair)) })
+
+    const triggers = document.querySelectorAll('[role="combobox"]')
+    act(() => { triggers[0]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+    expect(document.querySelectorAll('[role="listbox"]').length).toBe(1)
+
+    // 点上级的第二项：上级不收，下级被外部状态打开
+    act(() => { document.querySelectorAll('[role="option"]')[1]!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+
+    expect(document.querySelectorAll('[role="listbox"]').length).toBe(2)
   })
 })

@@ -4,6 +4,14 @@
 
 ## 未发布
 
+### 新能力（消费端重新 `add --force` 才能吃到）
+
+- **select 支持受控展开与级联双栏**：新增三个 props —— `open`（给了就用外部状态管开合，
+  不给仍组件自管）、`onOpenChange`（开合变化通知）、`closeOnChange`（选中后是否收起，
+  默认 true）。级联场景（上级列表保持展开、下级列表同时弹出，一次点完两级）靠这三个
+  props 串起来：上级传 `closeOnChange={false}`，下级传 `open` + `onOpenChange`。
+  受控打开时初始激活项照常落在选中项上（与点击打开一致）。**要重新 add 的条目**：select。
+
 ### 修复（消费端重新 `add --force` 才能吃到）
 
 - **select 的 value / options[].value / defaultValue 放宽为接受 number**（与原生 select

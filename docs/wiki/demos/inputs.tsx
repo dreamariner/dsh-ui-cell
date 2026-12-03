@@ -27,7 +27,60 @@ function SelectSection() {
   )
 }
 
+/** 级联双栏的演示数据：类目 → 该类目下的科目。 */
+const CASCADE_CATEGORIES = [
+  { value: 'life', label: '生活' },
+  { value: 'study', label: '教育' },
+]
+const CASCADE_SUBJECTS: Record<string, Array<{ value: string; label: string }>> = {
+  life: [{ value: 'rent', label: '房租' }, { value: 'utility', label: '水电' }],
+  study: [{ value: 'tuition', label: '学费' }, { value: 'book', label: '书本费' }],
+}
+
+function SelectCascadeSection() {
+  const [category, setCategory] = useState('life')
+  const [subject, setSubject] = useState('rent')
+  const [categoryOpen, setCategoryOpen] = useState(false)
+  const [subjectOpen, setSubjectOpen] = useState(false)
+  return (
+    <Demo id="select-cascade" title="Select（级联双栏）" code={`import { Select } from '../ui/select.tsx'
+
+// 上级列表保持展开（closeOnChange={false}），下级列表同时弹出：一次点完两级
+<Select value={category} open={categoryOpen} onOpenChange={setCategoryOpen}
+  closeOnChange={false}
+  onChange={(event) => { setCategory(event.target.value); setSubjectOpen(true) }}
+  options={…} />
+<Select value={subject} open={subjectOpen} onOpenChange={setSubjectOpen}
+  onChange={(event) => setSubject(event.target.value)}
+  options={…} />`}>
+      <div style={{ display: 'flex', gap: 12, width: 380 }}>
+        <Select
+          value={category}
+          open={categoryOpen}
+          onOpenChange={setCategoryOpen}
+          closeOnChange={false}
+          onChange={(event) => {
+            const nextCategory = event.target.value
+            setCategory(nextCategory)
+            setSubject(CASCADE_SUBJECTS[nextCategory]?.[0]?.value ?? '')
+            setSubjectOpen(true)
+          }}
+          options={CASCADE_CATEGORIES}
+        />
+        <Select
+          value={subject}
+          open={subjectOpen}
+          onOpenChange={setSubjectOpen}
+          onChange={(event) => setSubject(event.target.value)}
+          options={CASCADE_SUBJECTS[category] ?? []}
+        />
+      </div>
+    </Demo>
+  )
+}
+
 function ComboboxSection() {
+
   const [value, setValue] = useState('')
   return (
     <Demo id="combobox" title="Combobox" code={`import { Combobox } from '../ui/combobox.tsx'
@@ -187,6 +240,7 @@ export const inputSections: DemoSection = {
   group: '输入进阶',
   items: [
     { id: 'select', title: 'Select' },
+    { id: 'select-cascade', title: 'Select（级联双栏）' },
     { id: 'combobox', title: 'Combobox' },
     { id: 'slider', title: 'Slider' },
     { id: 'radio-group', title: 'RadioGroup' },
@@ -198,6 +252,7 @@ export const inputSections: DemoSection = {
   node: (
     <>
       <SelectSection />
+      <SelectCascadeSection />
       <ComboboxSection />
       <SliderSection />
       <RadioGroupSection />
