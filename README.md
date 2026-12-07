@@ -2,6 +2,8 @@
 
 **DSH 插件专用的复制式 UI 组件源（shadcn 式 registry）**。
 
+📖 **在线文档站**：https://dreamariner.github.io/dsh-ui-cell/ （全部组件的用法与实时效果，含暗色切换）
+
 名字里的 cell 是认真的：**复制即独立**。组件被复制进插件后源码归插件所有，像细胞一样自带全部遗传物质（源码、token 纪律、前缀命名空间、行为）离体存活，本仓与宿主各自升级互不影响。
 
 ```
@@ -98,7 +100,7 @@ dsh-ui-cell add <component...> --to <pluginDir> [--prefix duc-] [--force]
 - `registry.json` — 组件清单（名字、状态、文件、dependencies 依赖闭包、上游出处、DSH 基线）
 - `src/` — 权威组件源码（tsx + css，类名保留上游原名便于 diff）；`src/foundation.css` 是基础层（间距刻度）
 - `cli/` — `add` 实现（复制 + 前缀化[组件名段] + keyframes 改名 + CSS→TS 转换 + 依赖闭包解析 + 基础层带入 + 依赖分层交接[tier/npmDependencies/rawStyles 原样注入]）
-- `docs/wiki/` — 组件 Wiki（新手教程 + token 纪律 + 依赖分层 + 间距与动效规范 + **DSH 升级 SOP** + 文档站源）。站点产物 `index.html` 不入库，由 `pages.yml` 在 CI 里构建部署到 GitHub Pages；本地预览 `DSH_CHECKOUT=<checkout> pnpm docs:build` 生成后打开
+- `docs/wiki/` — 组件 Wiki（新手教程 + token 纪律 + 依赖分层 + 间距与动效规范 + **DSH 升级 SOP** + 文档站源）。站点产物 `index.html` 不入库，由 `pages.yml` 在 CI 里构建部署到 GitHub Pages（线上：https://dreamariner.github.io/dsh-ui-cell/ ）；本地预览 `DSH_CHECKOUT=<checkout> pnpm docs:build` 生成后打开
 - `docs/upstream-deviations.json` — 与上游的已登记偏离清单（每条带理由；CI 靠它区分「有意偏离」与「没跟上」）
 - `.github/workflows/ci.yml` — CI 三个 job：护栏测试、构建与发布面清单、上游保真核对（克隆公开上游的基线 tag 逐件比对）；文档站由 `.github/workflows/pages.yml` 在 CI 里构建部署
 - `tests/` — 自守护栏：`registry.spec.ts`（registry 一致性 + token 纪律 + 存在性 + 命名空间唯一性 + 依赖闭包 + 分层交接 + 间距动效规范）与 `markdown.spec.tsx`（内容块渲染回归）

@@ -6,7 +6,7 @@ shadcn 式的新手教程 + 可视组件文档站。
 
 | 内容 | 入口 |
 |---|---|
-| **组件文档站**（用法 + 实时效果 + 暗色切换） | [`index.html`](./index.html)（自包含单文件，双击打开即可；重建：`DSH_CHECKOUT=<checkout> pnpm docs:build`） |
+| **组件文档站**（用法 + 实时效果 + 暗色切换） | 线上：https://dreamariner.github.io/dsh-ui-cell/ （推送 main 后由 `pages.yml` 自动构建部署）。本地预览：`DSH_CHECKOUT=<checkout> pnpm docs:build` 生成 `docs/wiki/index.html` 后双击打开；产物不入库 |
 | **新手教程**（从安装到跑起第一个面板） | [01-新手教程.md](./01-新手教程.md) |
 | **token 纪律与升级**（两道闸 + 上游同步流程） | [02-token纪律与升级.md](./02-token纪律与升级.md) |
 | **依赖分层**（atom/content 两档 + add 的依赖交接 + bundle 影响） | [03-依赖分层.md](./03-依赖分层.md) |
@@ -62,4 +62,5 @@ docs/wiki/
 - 站点构建需要 `DSH_CHECKOUT`（token 同源），与 vendor 同一个环境变量
 - `index.html` 是构建产物，**不入库**（`.gitignore` 排除，2026-12-01 起）：本地要预览就跑
   `pnpm docs:build` 生成后打开；线上站点由 `pages.yml` 在 CI 里构建部署，
-  推送即发布，不再有「产物过期」这个状态
+  推送即发布，不再有「产物过期」这个状态。线上地址
+  https://dreamariner.github.io/dsh-ui-cell/

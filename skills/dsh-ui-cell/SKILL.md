@@ -176,5 +176,6 @@ markdown-viewport-highlighting）。
 - 包内 `README.md`：机制总览（为什么复制式分发、css 表为什么以原类名为键）
 - 包内 `registry.json`：唯一权威清单，条目的 `dependencies` / `npmDependencies` /
   `rawStyles` / `tier` 都以它为准
-- 源码仓另有 `docs/wiki/`：新手教程、token 纪律与升级、依赖分层、间距与动效规范，
-  附自包含文档站 `index.html`（浏览器直接打开，跑的是真组件）
+- 源码仓另有 `docs/wiki/`：新手教程、token 纪律与升级、依赖分层、间距与动效规范；
+  在线文档站 https://dreamariner.github.io/dsh-ui-cell/ （全部组件的用法与实时效果，
+  跑的是真组件）
