@@ -220,6 +220,16 @@ npm view @dreamariner/dsh-ui-cell dist-tags   # latest 是否指向它
 - 传播实测比 0.6.0 那次略慢：`+` 成功行后 **约 4 分钟** registry 的 `dist-tags.latest`
   才翻转，轮询判据不变。
 
+### 0.8.0 实测补充（2026-12-07）：沿用同一套认证路径，传播这次很快
+
+- `npm whoami` 再次报 401（token 到期是常规事件，不是故障），走 `npm login --auth-type=web`
+  刷新即恢复；publish 仍要 `script -q /dev/null npm publish` 才能等到第二次网页认证。
+- 传播这次明显更快：publish 后立刻 `npm view --prefer-online` 就能看到 0.8.0 且
+  `latest` 已翻转，不必等几分钟。判据不变（看 registry，不看退出码），但轮询间隔
+  可以从分钟级缩到秒级，别照抄「约 4 分钟」而空等。
+- 发版前的打包面审计值得固定成一条：`npm pack --dry-run --json` 用 `sed -n '/^\[/,$p'`
+  剥掉 `prepare`（tsdown）的日志再 `JSON.parse`，直接打 stdout 会解析失败。
+
 ### 传播要多久
 
 npm 自己的提示是 "may take a few minutes"，实测从 `PUT 202` 到 registry 元数据可见
@@ -246,6 +256,19 @@ npx dsh-ui-cell --help                                               # CLI 可�
 npx dsh-ui-cell add button input modal --to my-plugin               # add 能跑
 # 再在 my-plugin 里写个用上这些件的 tsx，tsc --noEmit 编译通过
 ```
+
+⚠ **装完要扫一遍复制出来的源码**：`grep -c '下游仓名\|业务域词' my-plugin/src/client/ui/*.tsx`。
+本仓源在某个时点清理过的问题，不会回追已经发出去的旧版本包；只有扫一遍才能确认
+「这次发出去的包」本身干净，而不是「仓里现在干净」。
+
+### 版本发布记录
+
+| 版本 | 日期 | 内容要点 |
+|---|---|---|
+| 0.8.0 | 2026-12-07 | select 级联子菜单（新能力）；破坏性：级联 value 强制路径数组、移除 open / onOpenChange / closeOnChange；select 接受 number；级联落位实算与宽度约束修复 |
+| 0.7.0 | 2026-11-29 | select 自绘化（portal 到 body，平台白底问题终结）；tag 自定义 accent；分块去重注入 injectCellStyles；add 落 manifest |
+| 0.6.1 | 2026-11-19 | — |
+| 0.6.0 | 2026-11-19 | token 纪律两道闸、内容块分层 |
 
 ### 最后两笔
 
