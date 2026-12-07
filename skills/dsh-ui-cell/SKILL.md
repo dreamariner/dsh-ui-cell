@@ -116,7 +116,7 @@ markdown-viewport-highlighting）。
   （`<ui 目录>/.dsh-ui-cell.json`：前缀 / 版本 / 组件清单；后续 add 自动校验前缀
   一致性并报告版本漂移），基础层新增 `style-injector`（任意重 add 自动带上，
   见 ② 第 4 步）。不换也不坏，只是吃不到新能力（旧件仍在插件里）。
-- **0.8.0（未发布）相对 0.7.0 变了这些**，要吃到得 `add --force` 重新复制：
+- **0.8.0 相对 0.7.0 变了这些**，要吃到得 `add --force` 重新复制：
   `select`（**级联子菜单**：`options[].children` 挂子弹，悬停一级项时子弹贴着它右侧展开，
   右边放不下整块翻到列表左侧；**级联下拉的 `value` / `defaultValue` 必须是路径数组**，
   传单值直接抛错，`onChange` 给出 `path`；新增 `valueLabel` 让消费端接管触发器文本；
