@@ -2,6 +2,21 @@
 
 本文件记**发出去的版本**。开发中的变更看 `docs/issues/`（每条一个 issue，收尾即归档）。
 
+## 0.8.1 — 2026-12-10
+
+### 缺陷修复（消费端需重新 `add --force` 才能吃到）
+
+- **popover root 在纵向 flex 父容器里被拉伸，导致「点弹层外部不关闭」**：
+  `.root` 是 `display: inline-flex` 的 span，作为 column flex 的 flex item 时默认
+  `align-self: stretch` 被横向拉满整行。实测（消费仓账期面板）：字段行宽 477px，
+  root 477px，触发器只有 95px。外点关闭判据是「pointerdown 是否落在 root 内」，
+  于是触发器右侧那片**视觉上是空白**的区域点上去仍被判成「内部」，弹层不关；
+  只有再点触发器才关（触发器有自己的 onClick，不走外点判定）。
+  修法：`.root { align-self: flex-start }`，root 只包住自身内容。
+  **要重新 add 的条目**：popover（以及依赖它的 date-picker）。
+  ⚠ 同一份 popover root 在横向 flex 行里没有这个问题（父级是 `flex: none`、
+  span 只占内容宽），所以是「面板里坏、页面上好」这种看起来矛盾的现象。
+
 ## 0.8.0 — 2026-12-07
 
 ### 新能力（消费端重新 `add --force` 才能吃到）

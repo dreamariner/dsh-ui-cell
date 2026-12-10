@@ -1,5 +1,12 @@
 .root {
   display: inline-flex;
+  /* 在纵向 flex 父容器（如表单的 .field { display:flex; flex-direction:column }）里，
+     子项默认 align-self: stretch 会被横向拉满整行，root 就比触发器宽出一大截。
+     外点关闭判定是「pointerdown 是否落在 root 内」，于是触发器右侧那片空白点上去
+     会被判成「内部」，弹层不关（2026-12-10 实测：行宽 477px，触发器只有 95px，
+     点中间空白处弹层不消失，只有再点触发器才关）。
+     收成 flex-start：root 只包住自身内容，不会产生可点击的假空白区。 */
+  align-self: flex-start;
 }
 
 .trigger {
