@@ -1,7 +1,5 @@
 packages: ['.']
-# 11.29 起构建脚本默认拦截，esbuild（vitest 链）需要批准；
-# 9.x 认 onlyBuiltDependencies、11 认 allowBuilds，两键并写保持 CI 与本机一致。
+# 构建脚本闸（pnpm 11.29 起）：esbuild（vitest 链）需要批准。
+# CI 与本机同为 pnpm 11.29；9.x 的 onlyBuiltDependencies 兼容键已随 CI 升版移除。
 allowBuilds:
   esbuild: true
-onlyBuiltDependencies:
-  - esbuild
