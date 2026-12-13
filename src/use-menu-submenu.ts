@@ -1,11 +1,10 @@
-// use-menu-submenu.ts：Menu 的行为依赖（官方 helper 保真复制；**rc.5 新增**）。
-// 上游来源：packages/client/ui-primitives/src/useMenuSubmenu.ts @ dsh v0.2.2-rc.5 (9c2670d3bc)
 /** Owns one menu's child layout mode, pointer grace, and focus transitions. */
 import { useId, useLayoutEffect, useRef, useState } from 'react'
-import type { RefObject, SyntheticEvent } from 'react'
+import type { Ref, RefObject, SyntheticEvent } from 'react'
 import type { MenuEntry, MenuItem } from './menu.tsx'
 import { submenuNeedsPage } from './menu-submenu-position.ts'
 import { usePointerGrace } from './pointer-grace.ts'
+import { menuPopupSelector } from './use-modal-layer.ts'
 
 /** Whether a pointer event can request hover interactions.
  * @param event - current pointer, including mixed-input touch events.
@@ -17,7 +16,7 @@ export function menuHoverAllowed(event: { pointerType: string }): boolean {
 
 interface MenuSubmenu {
   entry: (MenuItem & { submenu: readonly MenuEntry[] }) | undefined
-  panelRef: RefObject<HTMLDivElement>
+  panelRef: Ref<HTMLDivElement>
   /** CSS anchor name of the root card's anchor box; the child card is placed against it. */
   parentAnchor: string
   /** Whether the layout mode for the current child is known; the card stays hidden until it is. */
@@ -43,10 +42,11 @@ export function useMenuSubmenu(options: {
   open: boolean
   items: readonly MenuEntry[]
   footer: readonly MenuEntry[] | undefined
-  listRef: RefObject<HTMLDivElement>
+  listRef: RefObject<HTMLDivElement | null>
+  searchRowsRef: RefObject<HTMLDivElement | null>
   refocusAnchor: () => void
 }): MenuSubmenu {
-  const { open, items, footer, listRef, refocusAnchor } = options
+  const { open, items, footer, listRef, searchRowsRef, refocusAnchor } = options
   const [expanded, setExpanded] = useState<{ id: string; trigger: HTMLButtonElement; activated: boolean } | null>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   // A DOM target suppresses its focus-open handler until focus restoration completes.
@@ -55,7 +55,7 @@ export function useMenuSubmenu(options: {
     !('type' in item) && item.id === expanded?.id && item.disabled !== true
     && item.submenu !== undefined && item.submenu.length > 0)
   const trigger = expanded?.trigger ?? null
-  const anchorId = useId().replaceAll(':', '')
+  const anchorId = useId().replace(/[^\w-]/g, '')
   const parentAnchor = `--dsh-submenu-parent-${anchorId}`
   // Null until the active child has been measured against the layout viewport.
   const [needsPage, setNeedsPage] = useState<boolean | null>(null)
@@ -162,12 +162,13 @@ export function useMenuSubmenu(options: {
     // React DOM normalizes text-node event targets to their parent element.
     const row = (event.target as Element).closest('button[role="menuitem"]')
     if (row === null || row.getAttribute('aria-haspopup') === 'menu') return
-    if (row.closest('[role="menu"]') === event.currentTarget) collapse()
+    const rootRows = searchRowsRef.current ?? listRef.current
+    if (rootRows !== null && row.closest(menuPopupSelector) === rootRows) collapse()
   }
   return {
     entry, panelRef, parentAnchor, measured, page, hidden,
     contains,
-    activeList: (focused: Node | null) => page || contains(focused) ? panelRef.current : listRef.current,
+    activeList: (focused: Node | null) => page || contains(focused) ? panelRef.current : searchRowsRef.current ?? listRef.current,
     returnToParent: (): boolean => {
       if (entry === undefined || hidden) return false
       returnToParent()

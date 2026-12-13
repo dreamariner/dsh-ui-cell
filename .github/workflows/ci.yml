@@ -142,7 +142,7 @@ jobs:
       - name: pnpm install
         run: pnpm install --frozen-lockfile
 
-      # 基线 tag 由 registry.json 的 dshVersion 推导（dsh-v0.2.2-rc.5），
+      # 基线 tag 由 registry.json 的 dshVersion 推导（当前 dsh-v0.3.0-rc.1），
       # 不写死在工作流里 —— 升级时改 registry 就够了，工作流不用跟着改
       - name: 克隆公开上游的基线 tag
         run: |

@@ -1,5 +1,5 @@
 // AnimatedRows: DSH 官方 ui-primitives 保真复制。
-// 上游来源：packages/client/ui-primitives/src/AnimatedRows.tsx @ dsh v0.2.2-rc.5 (9c2670d3bc)
+// 上游来源：packages/client/ui-primitives/src/AnimatedRows.tsx @ dsh v0.3.0-rc.1 (bb6cdc3826) (9c2670d3bc)
 // DOM 结构、行为与 token 引用照抄官方；类名前缀化由 add 转换器处理。
 /** React-commit-driven movement and entry/exit fades for keyed rows. */
 import { Component, createRef, type AriaRole, type ReactNode } from 'react'

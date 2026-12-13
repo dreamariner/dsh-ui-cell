@@ -1,5 +1,5 @@
 // 保真复制自 DSH 官方 ui-primitives。
-// 上游来源：packages/client/ui-primitives/src/TerminalBlock.tsx @ dsh v0.2.2-rc.1 (66491b05e3)
+// 上游来源：packages/client/ui-primitives/src/client/TerminalBlock.tsx @ dsh v0.3.0-rc.1 (bb6cdc3826)
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { TerminalBlock } from './terminal-block.tsx'
 //   <TerminalBlock command="index rebuild" cwd="/workspace/demo" exitCode={0}
@@ -245,9 +245,9 @@ export function TerminalBlock({
       data-running={running ? '' : undefined}
       data-body={body ? '' : undefined}
     >
-      <div className={css.header}>
+      <div className={css.header} data-terminal-banner="">
         <div className={css.prompt}>
-          {showState && <span className={css.runStateLabel}>{state.label}</span>}
+          {showState && <span className={css.runStateLabel} data-terminal-state-label="">{state.label}</span>}
           {commandLines.map((line, index) => (
             <div key={index} className={css.promptLine}>
               {/* One dot for the card, on the first row: the exit status the
@@ -261,7 +261,7 @@ export function TerminalBlock({
                   command is enough), so repeating the label down the rows would
                   assert a directory per line that nothing here knows. Later
                   rows keep a bare `$` to stay aligned as prompts. */}
-              <span className={css.cwd}>
+              <span className={css.cwd} data-terminal-prompt="">
                 {index > 0 || cwd === undefined ? '$' : promptLabel(cwd, home)}
               </span>
               <CommandText className={css.command} text={line} label={copy.commandLine(index + 1)} />
@@ -278,7 +278,7 @@ export function TerminalBlock({
       {body && (empty
         ? <div className={css.empty}>{copy.noOutput}</div>
         : (
-          <div className={css.output}>
+          <div className={css.output} data-terminal-output="">
             {(capped ? lines.slice(0, headLines) : lines).map((line, index) => (
               <div key={index} className={css.line}>{renderLine(line)}</div>
             ))}

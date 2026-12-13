@@ -1,6 +1,6 @@
 /*
  * menu-group.css：Menu 的行为依赖（官方 helper 保真复制）。
- * 上游来源：packages/client/ui-primitives/src/MenuGroup.module.css @ dsh v0.2.2-rc.1 (66491b05e3)
+ * 上游来源：packages/client/ui-primitives/src/MenuGroup.module.css @ dsh v0.3.0-rc.1 (bb6cdc3826) (66491b05e3)
  */
 .group {
   position: relative;

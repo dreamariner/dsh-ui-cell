@@ -1,5 +1,5 @@
 /* 保真复制自 DSH 官方 ui-primitives。
- * 上游来源：packages/client/ui-primitives/src/markdown/MarkdownText.module.css @ dsh v0.2.2-rc.1 (66491b05e3)
+ * 上游来源：packages/client/ui-primitives/src/markdown/MarkdownText.module.css @ dsh v0.3.0-rc.1 (bb6cdc3826) (66491b05e3)
  *
  * 2026-11-06 搬入（issue 005）：文件名从官方约定改为 本仓约定（X.module.css → X.css），
  * 类名表机制接管哈希隔离；:global(...) 内的类名原样保留（第三方契约）。

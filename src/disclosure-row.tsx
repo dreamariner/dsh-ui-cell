@@ -1,5 +1,5 @@
 // DisclosureRow: DSH 官方 ui-primitives 保真复制。
-// 上游来源：packages/client/ui-primitives/src/DisclosureRow.tsx @ dsh v0.2.2-rc.1 (66491b05e3)
+// 上游来源：packages/client/ui-primitives/src/client/DisclosureRow.tsx @ dsh v0.3.0-rc.1 (bb6cdc3826)
 // DOM 结构、行为与 token 引用照抄官方；类名前缀化由 add 转换器处理。
 //
 // ⚠ **本仓侧改动（2026-11-18 起，issue 015）**：内容区的展开收起改为相位状态机。
@@ -138,7 +138,9 @@ export const DisclosureRow = memo(function DisclosureRow({
       </>
     )
     : icon
-  const leading = open
+  // rc.1 收紧：不可展开的打开行保图标、不换朝上 chevron（官方注释：an open row
+  // that is not expandable keeps its icon in place of the chevron）。
+  const leading = open && expandable
     ? <IconChevronUpOutlineRegular className={chevronClassName} />
     : collapsedLeading
 

@@ -1,5 +1,5 @@
 // 保真复制自 DSH 官方 ui-primitives。
-// 上游来源：packages/client/ui-primitives/src/markdown/diff-fence.ts @ dsh v0.2.2-rc.5 (9c2670d3bc)
+// 上游来源：packages/client/ui-primitives/src/markdown/diff-fence.ts @ dsh v0.3.0-rc.1 (bb6cdc3826) (9c2670d3bc)
 //
 // 2026-11-19 搬入（issue 029）：上游 rc.5 新增件。配合 CodeBlock 把 markdown 的
 // ```diff 围栏按 unified-diff 逐行渲染：行色按标记列，文件的新旧两侧各自按其

@@ -39,10 +39,11 @@ dsh-ui-cell add <component...> --to <pluginDir> [--prefix duc-] [--force]
 ```
 
 > **两个版本，各管一件事**（看清了再装）：
-> **宿主下限 DSH ≥ 0.2.2-rc.2**（`registry.json` 的 `minHostDsh`）—— 低于它，
+> **宿主下限 DSH ≥ 0.3.0-rc.1**（`registry.json` 的 `minHostDsh`）—— 低于它，
 > json-tree / hover-card / toast / tooltip 等件的配色会**静默失效**（token 解析失败 =
-> 整条声明被丢弃，零报错）；**组件源基线 DSH 0.2.2-rc.5**（`dshVersion`）—— 组件源码
-> 抄自哪个上游版本，它比宿主下限新，不必与宿主对齐。`add` 的 note 里也会写这条。
+> 整条声明被丢弃，零报错）；**组件源基线 DSH 0.3.0-rc.1**（`dshVersion`）—— 组件源码
+> 抄自哪个上游版本，rc.1 起上游 ui-primitives 全部挪进 `src/client/`，组件源基线与
+> 宿主下限当前重合。`add` 的 note 里也会写这条。
 
 组件依赖自动解析闭包：`add risk-confirmation` 会同时复制 `button` / `modal` / `icon`（deps 先于本体），产物无悬空导入。
 

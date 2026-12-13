@@ -56,7 +56,7 @@ jobs:
       - name: pnpm install
         run: pnpm install --frozen-lockfile
 
-      # 基线 tag 由 registry.json 的 dshVersion 推导（dsh-v0.2.2-rc.5），不写死。
+      # 基线 tag 由 registry.json 的 dshVersion 推导（当前 dsh-v0.3.0-rc.1），不写死。
       # 与 ci.yml 的 upstream-fidelity 同一套推导，升级时两处都不用改。
       - name: 克隆公开上游的基线 tag（文档站的 token 从这里拼装）
         run: |

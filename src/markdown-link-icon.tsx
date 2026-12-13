@@ -1,6 +1,6 @@
 // markdown-link-icon：markdown 链接/文件引用的图标（本仓自有简化版）。
 //
-// 上游对应：packages/client/ui-primitives/src/LinkIcon.tsx @ dsh v0.2.2-rc.1 (66491b05e3)
+// 上游对应：packages/client/ui-primitives/src/LinkIcon.tsx @ dsh v0.3.0-rc.1 (bb6cdc3826)
 //   （官方那份的 LinkIconMedium 与 classifyLinkPath）
 //
 // 为什么不用官方那份（2026-11-06，issue 005）：

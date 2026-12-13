@@ -1,6 +1,6 @@
 // code-highlighting：本仓自有的语法高亮内核（契约对齐 DSH 官方 code-highlighting）。
 //
-// 上游对应：packages/client/ui-primitives/src/code-highlighting.ts @ dsh v0.2.2-rc.1 (66491b05e3)
+// 上游对应：packages/client/ui-primitives/src/code-highlighting.ts @ dsh v0.3.0-rc.1 (bb6cdc3826) (66491b05e3)
 //   （官方的实现本体在同包的 src/markdown/highlight.ts）
 //
 // 为什么是「自写」而不是逐字节复制（2026-11-06 起，issue 005）：

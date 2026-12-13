@@ -13,11 +13,11 @@ dsh-ui-cell 是 DSH 插件专用的 shadcn 式组件源：`add` 把组件**源�
 在包内 `registry.json`（名字、状态、文件、依赖闭包、npm 依赖、上游出处）。
 
 > **宿主要求**：两个版本，各管一件事 ——
-> **宿主下限 DSH ≥ 0.2.2-rc.2**（`registry.json` 的 `minHostDsh`）：本包组件引用了
-> hovercard / json-tree / toast / tooltip / shadow-lv2-3 / specific-* 这批 rc.2 才有的
-> token，宿主低于 rc.2 时这些件的配色会**静默失效**（var() 解析失败 → 整条声明被丢弃 →
-> 零报错）。**组件源基线 DSH 0.2.2-rc.5**（`registry.json` 的 `dshVersion`）：组件源码
-> 抄自哪个上游版本 —— 它比宿主下限新，不必与宿主对齐。
+> **宿主下限 DSH ≥ 0.3.0-rc.1**（`registry.json` 的 `minHostDsh`）：本包组件引用了
+> --dsw-alias-label-tertiary 等 rc.1 才进入清单的 token，宿主低于 rc.1 时这些件的配色
+> 会**静默失效**（var() 解析失败 → 整条声明被丢弃 → 零报错）。**组件源基线
+> DSH 0.3.0-rc.1**（`registry.json` 的 `dshVersion`）：组件源码抄自哪个上游版本 ——
+> rc.1 起上游 ui-primitives 全部挪进 `src/client/`，组件源基线与宿主下限当前重合。
 
 本 skill 管「在插件里把它用对」；仓库纪律（token 红线、行为保真、基线锚）见包内
 `AGENTS.md`。两份都随 npm 包分发（`@dreamariner/dsh-ui-cell`），node_modules 里就有。
@@ -35,8 +35,8 @@ dsh-ui-cell 是 DSH 插件专用的 shadcn 式组件源：`add` 把组件**源�
 ## ② 标准接入（六步）
 
 ```bash
-# 0. 先确认宿主 DSH 版本 ≥ 宿主下限（registry.json 的 minHostDsh，当前 0.2.2-rc.2）
-#    低于下限：引用了 rc.2 才有的 token 的件（json-tree / hover-card / toast / tooltip…）会静默失效
+# 0. 先确认宿主 DSH 版本 ≥ 宿主下限（registry.json 的 minHostDsh，当前 0.3.0-rc.1）
+#    低于下限：引用 rc.1 才入清单的 token 的件会静默失效
 # 1. 复制（组件依赖自动解析闭包，deps 先于本体；产物无悬空导入）
 npx dsh-ui-cell add button input --prefix <pfx> --to <插件根目录>
 #    --prefix 必须插件唯一短名（duc- 只给示例与文档站；同前缀的两个插件会跨插件互染）
@@ -95,7 +95,7 @@ npx dsh-ui-cell add button input --prefix <pfx> --to <插件根目录>
 | TextShimmer 明明在动，文字上却看不到那道扫光 | `--dsw-alias-label-shimmer` 是**绝对值**（亮色 30% 黑 / 暗色 45% 白），不随被作用的文字走；压在正文色上等于同色叠加 | 给它一个跟底色有对比的值：`style={{ '--dsw-alias-label-shimmer': 'var(--dsw-alias-label-secondary)' }}`（DSH 应用的跑动状态就是改这个 token 的，见组件头注） |
 | 面板 / 抽屉关掉后赖着不走（几百毫秒才消失），无报错 | 消费端自己关了动画（`* { animation: none }` 或动画样式没注入）：`animationend` 永不触发，组件只能等兜底定时器（disclosure-row 400ms / sheet 800ms）。注意 `usePrefersReducedMotion()` 只看**系统**开关，读不到「样式被关了」 | 别全局关动画；交给系统的 `prefers-reduced-motion` 降级（那条路径组件认）。真要关就一并写 `@media (prefers-reduced-motion: reduce)` 块 |
 | 小控件的边框看着没闭合（竖边在、横边断） | `0.5px` 边框的**水平段被设备像素对齐整段吞掉**（布局 Y 落在分数像素上时），滚动一下又「好了」= 抽签 | 小而高对比的控件（OTP 格子这类）边框用 ≥1px；`0.5px` 只留给大面积面板的横边 |
-| JSON 树 / 某个件**没有配色**，但零报错 | 宿主 DSH 低于宿主下限（当前 rc.2）：引用了 rc.2 才有的 token（json-tree 的 `--dsw-alias-json-tree-*` 族、hovercard / toast / tooltip / shadow-lv*）→ var() 解析失败 → 整条声明被静默丢弃 | 升宿主到 rc.2+；或查 `registry.json` 的 `minHostDsh` 与宿主实际版本 |
+| JSON 树 / 某个件**没有配色**，但零报错 | 宿主 DSH 低于宿主下限（当前 rc.1，即 0.3.0-rc.1）：引用了 rc.1 才入清单的 token（如 input 的 --dsw-alias-label-tertiary，另有 json-tree 的 `--dsw-alias-json-tree-*` 族、hovercard / toast / tooltip / shadow-lv*）→ var() 解析失败 → 整条声明被静默丢弃 | 升宿主到 rc.1+（0.3.0-rc.1 及以上）；或查 `registry.json` 的 `minHostDsh` 与宿主实际版本 |
 
 版本边界：shiki 精确锁 4.4.3（不要浮动它）；KaTeX 字体走 jsdelivr CDN，离线环境公式
 结构可读但无字体；React 18 / 19 均可（唯一相对官方放宽的类型签名在

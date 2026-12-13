@@ -1,5 +1,5 @@
 // 保真复制自 DSH 官方 ui-primitives。
-// 上游来源：packages/client/ui-primitives/src/markdown/cjkFriendlyStrong.ts @ dsh v0.2.2-rc.1 (66491b05e3)
+// 上游来源：packages/client/ui-primitives/src/markdown/cjkFriendlyStrong.ts @ dsh v0.3.0-rc.1 (bb6cdc3826) (66491b05e3)
 //
 // 2026-11-06 搬入（issue 005）：markdown 家族原先因「零依赖纪律」暂缓，现按分层纪律
 // 归入 content 档（带 npm 重依赖）。本文件是**机械搬运 + 导入路径改写**的产物，

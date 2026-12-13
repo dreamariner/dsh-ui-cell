@@ -2,7 +2,7 @@
  * 把不可信的 assistant Markdown 渲染成语义化 React 元素（settled 全量渲染）。
  *
  * 上游来源：packages/client/ui-primitives/src/markdown/MarkdownText.tsx
- *           @ dsh v0.2.2-rc.1 (66491b05e3)
+ *           @ dsh v0.3.0-rc.1 (bb6cdc3826) (66491b05e3)
  *
  * 与官方的差异（2026-11-06，issue 005）：**裁掉流式臂**。官方那份带
  * IncrementalMarkdownParser（逐块增量解析 + 冻结已完成块），配套的

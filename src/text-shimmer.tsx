@@ -1,5 +1,5 @@
 // TextShimmer: DSH 官方 ui-primitives 保真复制。
-// 上游来源：packages/client/ui-primitives/src/TextShimmer.tsx @ dsh v0.2.2-rc.1 (66491b05e3)
+// 上游来源：packages/client/ui-primitives/src/client/TextShimmer.tsx @ dsh v0.3.0-rc.1 (bb6cdc3826)
 // DOM 结构、行为与 token 引用照抄官方；类名前缀化由 add 转换器处理。
 //
 // 用法提醒（2026-11-18，issue 017；不改官方行为，只是把坑写在这里）：
@@ -26,6 +26,13 @@ import clsx from 'clsx'
 import css from './text-shimmer.css'
 
 const DecorativeCopy = createContext<boolean | undefined>(undefined)
+
+/**
+ * Inert attribute for the decorative copy. React 18 forwards `inert` only as a string, and React 19
+ * treats an empty string as false; a non-empty string sets the attribute under both. Typed `object`
+ * because React 18's DOM types omit `inert` and React 19's declare it boolean.
+ */
+const INERT: object = { inert: 'inert' }
 
 /** Text and activity supplied by the owning row. */
 export interface TextShimmerProps {
@@ -66,8 +73,7 @@ export const TextShimmer = memo(function TextShimmer({ children, active = false,
         <span className={clsx(css.content, contentClassName)}>{content}</span>
       </DecorativeCopy.Provider>
       {active && (
-        // React 18 forwards inert as an empty string; a boolean is dropped.
-        <span className={css.decoration} aria-hidden="true" {...{ inert: '' }}>
+        <span className={css.decoration} aria-hidden="true" {...INERT}>
           <span className={css.sweep}>
             <DecorativeCopy.Provider value>
               <span className={clsx(css.content, css.highlight, contentClassName)}>{content}</span>

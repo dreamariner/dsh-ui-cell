@@ -1,6 +1,6 @@
 // 代码块：渲染代码正文 + 语言/复制头栏（shiki 语法高亮）。
 //
-// 上游来源：packages/client/ui-primitives/src/markdown/CodeBlock.tsx @ dsh v0.2.2-rc.5 (9c2670d3bc)
+// 上游来源：packages/client/ui-primitives/src/client/markdown/CodeBlock.tsx @ dsh v0.3.0-rc.1 (bb6cdc3826)
 //
 // 与官方实现的差异（2026-11-06 起，issue 005）：
 //   1. **没有流式臂**：官方那份用 `StreamingHighlightSession` 逐块 tokenize 增长中的
@@ -83,6 +83,26 @@ const SHIKI_PRE_PROPS = {
   tabIndex: 0,
 } as const
 
+/** 没有归属工具栏的块的头栏：语言标签 + 复制动作（rc.1 起官方从内联 JSX 提为具名组件）。 */
+function CodeBanner({ lang, copied, copyLabel, copiedLabel, onCopy }: {
+  readonly lang: string | undefined
+  readonly copied: boolean
+  readonly copyLabel: string
+  readonly copiedLabel: string
+  readonly onCopy: () => void
+}) {
+  return (
+    <div className={css.banner} data-code-block-banner>
+      <div className={css.infostring} data-text-interaction-exclude="">{lang ?? ''}</div>
+      <div className={css.action}>
+        <button type="button" className={css.copyButton} onClick={onCopy}>
+          {copied ? copiedLabel : copyLabel}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 /** 每种行的类名；context 行沿用块内默认墨色。 */
 const DIFF_ROW_CLASS: Record<DiffRow['kind'], string | undefined> = {
   add: css.diffAdd,
@@ -141,6 +161,11 @@ export function CodeBlock({
     })
   }, [copied, trimmed])
 
+  // rc.1 起 onWrap 提升为 useCallback（官方注释：owner 传了 wrap 就收起开关）。
+  const toggleWrapped = useCallback((): void => { setWrapped(value => !value) }, [])
+  // An owner-supplied `wrap` hides the toggle, so the toolbar only offers it when this block owns the state.
+  const wrapToggle = wrap === undefined ? toggleWrapped : undefined
+
   // shiki 的 HTML 输出是它从 `code` 生成的静态 span 树（没有用户 HTML 透传），
   // 是 shiki 官方文档认可的 innerHTML 消费路径。
   const body: ReactNode = diffRows !== undefined
@@ -169,15 +194,8 @@ export function CodeBlock({
         {toolbarLabels !== undefined ? <CodeToolbar
           lang={lang} labels={toolbarLabels} copyLabel={copyLabel} copiedLabel={copiedLabel}
           copied={copied} wrapped={wrapped} onCopy={onCopy}
-          onWrap={wrap === undefined ? () => { setWrapped(value => !value) } : undefined}
-        /> : <div className={css.banner} data-code-block-banner>
-          <div className={css.infostring} data-text-interaction-exclude="">{lang ?? ''}</div>
-          <div className={css.action}>
-            <button type="button" className={css.copyButton} onClick={onCopy}>
-              {copied ? copiedLabel : copyLabel}
-            </button>
-          </div>
-        </div>}
+          onWrap={wrapToggle}
+        /> : <CodeBanner lang={lang} copied={copied} copyLabel={copyLabel} copiedLabel={copiedLabel} onCopy={onCopy} />}
       </div>}
       <div ref={contentRef} className={css.content} data-code-block-content>{body}</div>
     </div>

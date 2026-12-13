@@ -21,9 +21,14 @@
 
 ```bash
 git -C <dsh-checkout> fetch --tags
-git -C <dsh-checkout> checkout dsh-v0.2.2-rc.5
+git -C <dsh-checkout> checkout dsh-v0.3.0-rc.1
 git -C <dsh-checkout> log -1 --format='%h %d %s'   # 记下这个 commit，它就是新锚
 ```
+
+> 0.3.0 起**上游目录结构变了**：ui-primitives 的源码全部从
+> `packages/client/ui-primitives/src/` 挪进 `packages/client/ui-primitives/src/client/`
+> （样式 `src/styles/` 未动）。upstream 字段与源文件头注里的路径都要随迁，
+> diff 工具按新路径找对岸。
 
 `DSH_CHECKOUT` 必须**显式指定**（本仓不猜本机路径，见 issue 013）。
 
@@ -56,7 +61,7 @@ DSH_CHECKOUT=<checkout> pnpm upstream:diff --base <上一个基线 commit>
 结论写进该条目的 `upstream` 字段（**格式固定**）：
 
 ```
-packages/client/ui-primitives/src/<File>.tsx @ dsh v0.2.2-rc.5 (<commit>)（<偏离理由>）
+packages/client/ui-primitives/src/client/<File>.tsx @ dsh v0.3.0-rc.1 (<commit>)（<偏离理由>）
 ```
 
 有偏离的必须写理由；没偏离的也要写版本，好让「跟没跟」一眼可查。
@@ -77,7 +82,7 @@ DSH_CHECKOUT=<checkout> pnpm vendor
 
 - 保真复制件：按上游内容改，**保留上游注释原文**（保真件不夹带自撰注释）
 - 自有件：按上游的样式/行为口径改，但保留本仓自己的偏离
-- **同步文件头注记的版本号**（`dsh v0.2.2-rc.5 (commit)`），别留 rc.1
+- **同步文件头注记的版本号**（`dsh v0.3.0-rc.1 (commit)`），别留上一轮的版本
 - 改完立刻跑一次比对，确认这个件变成 `✓`
 
 ### 步骤 5 · 同步 registry 的依赖声明

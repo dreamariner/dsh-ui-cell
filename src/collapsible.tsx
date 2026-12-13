@@ -7,7 +7,8 @@
 // 常驻挂载（Accordion 同款）而不是 sheet/disclosure-row 的相位状态机：
 // 不需要卸载时序、没有「动画没播完就卸载」的兜底问题，降级也只是 transition: none。
 // 代价是收起后 children 仍留在 DOM（状态保留，与 Accordion 一致），所以收起态加 inert
-// （焦点不进入视觉上隐藏的内容；React 18 下 inert 要以空串转发，布尔会被丢）。
+// （焦点不进入视觉上隐藏的内容；INERT 常量沿上游 TextShimmer 的双版写法：React 18
+// 只按字符串转发、React 19 声明成布尔，非空串两边都置上属性）。
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { Collapsible } from './collapsible.tsx'
 //   <Collapsible trigger="高级选项" open={open} onOpenChange={setOpen}>
@@ -17,6 +18,9 @@
 import { forwardRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import css from './collapsible.css'
+
+/** Inert attribute for the collapsed copy. See the header note; typed `object` for both React typings. */
+const INERT: object = { inert: 'inert' }
 
 export interface CollapsibleProps extends React.HTMLAttributes<HTMLDivElement> {
   defaultOpen?: boolean
@@ -40,7 +44,7 @@ export const Collapsible = forwardRef<HTMLDivElement, CollapsibleProps>(
           </svg>
           {trigger}
         </button>
-        <div className={css.content} {...(open ? {} : { inert: '' })}>
+        <div className={css.content} {...(open ? {} : INERT)}>
           <div className={css.contentInner}>{children}</div>
         </div>
       </div>

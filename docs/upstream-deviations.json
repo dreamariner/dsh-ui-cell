@@ -1,19 +1,19 @@
 {
   "note": "本仓与 DSH 上游的**已登记偏离**清单。CI 用它判「有意偏离」与「没跟上」：scripts/diff-upstream.mjs --expect docs/upstream-deviations.json 断言实际偏离集合与本文件一致（多一个少一个都红）。偏离不是永久豁免：上游改了对应文件，本清单就会失配，强制重新审视一遍（是跟还是继续不跟，理由要更新）。每条偏离的细节同时写在 registry.json 对应条目的 upstream 字段里。",
   "baseline": {
-    "dshVersion": "0.2.2-rc.5",
-    "dshCommit": "9c2670d3bce5275e0d1610272958121af87787bb"
+    "dshVersion": "0.3.0-rc.1",
+    "dshCommit": "bb6cdc38265d7e445b9ae6e18ff025cc918a9b87"
   },
   "deviations": [
     {
       "entry": "icon",
       "kind": "保真偏离",
-      "reason": "上游 0.2.2 起图标改为文档级 sprite（<use href=\"#dsw-icon-*\">，ui-theme 维护 symbol 表），本仓刻意不跟：插件可能独立于宿主 sprite 运行，inline path 才符合「复制即独立」。本仓只带常用图标子集（19 个），不跟上游 rc.5 新增的 layers / eye / eye-off / upload 图形与 users-outline 坐标调整。"
+      "reason": "上游 0.2.2 起图标改为文档级 sprite（<use href=\"#dsw-icon-*\">，ui-theme 维护 symbol 表），本仓刻意不跟：插件可能独立于宿主 sprite 运行，inline path 才符合「复制即独立」。本仓只带常用图标子集（20 个，rc.1 起含 close-fill），已带图标的 path 与 rc.1 artwork.ts 逐字节一致；rc.1 重绘的 check-circle-outline（改用 circle 元素画法）已跟。IconFileOutline 为本仓自绘（上游从未有过 file-outline glyph，最接近的是 files-diff-outline）。官方 rc.1 全表 118 个 glyph，按需从 artwork.ts 补。"
     },
     {
       "entry": "disclosure-row",
       "kind": "本仓侧功能改动",
-      "reason": "内容区改相位状态机，展开收起有动画（docs/issues/015）。"
+      "reason": "内容区改相位状态机，展开收起有动画（docs/issues/015）。rc.1 上游收紧了 leading 判定为 open && expandable（不可展开的打开行保图标），该修复已跟，偏离只剩动画状态机本身。"
     },
     {
       "entry": "path-label",
@@ -33,7 +33,7 @@
     {
       "entry": "anchored-position",
       "kind": "上游已删、本仓保留",
-      "reason": "上游 rc.5 删除了 useAnchoredPosition.ts（改用 CSS anchor 定位），本仓保留此件供自有 popover / combobox 使用，不再被 menu 依赖。"
+      "reason": "上游 rc.5 删除了 useAnchoredPosition.ts（改用 CSS anchor 定位；rc.1 的 Menu / MenuSurface 全面用 anchor() 落位，方向未变），本仓保留此件供自有 popover / combobox 使用，不再被 menu 依赖。"
     },
     {
       "entry": "clipboard-copy",
@@ -42,13 +42,12 @@
     },
     {
       "entry": "code-highlighting",
-      "kind": "本仓自有实现",
-      "reason": "静态语法集，不带上游的懒加载与流式会话；上游 rc.5 新增的 Perl 语法补丁同样不跟，理由同 Go 补丁。"
+      "reason": "静态语法集，不带上游的懒加载与流式会话（rc.1 把 highlight.ts 挪到 client/code-highlighting.ts 并围绕流式会话大改，700 行差异全在该裁剪范围）；上游 rc.5 新增的 Perl 语法补丁同样不跟，理由同 Go 补丁。"
     },
     {
       "entry": "code-block",
       "kind": "本仓自研对应件",
-      "reason": "上游 rc.5 的 diff 围栏逐行渲染，本仓新增 diff-fence.ts 对应件实现同等能力。"
+      "reason": "上游 rc.5 的 diff 围栏逐行渲染，本仓新增 diff-fence.ts 对应件实现同等能力。rc.1 上游把内联 banner 提为具名 CodeBanner 组件、onWrap 提升为 useCallback，两处已跟；偏离只剩流式臂与视口门控（见 code-highlighting 条的静态语法决策）。"
     },
     {
       "entry": "markdown-text",
@@ -58,7 +57,7 @@
     {
       "entry": "read-block",
       "kind": "内容块裁剪",
-      "reason": "裁流式臂，去掉 useSyncExternalStore 的增量订阅（docs/issues/005）；上游 rc.5 该文件未变。"
+      "reason": "裁流式臂，去掉 useSyncExternalStore 的增量订阅（docs/issues/005）；rc.1 上游把 onWrap 提升为 useCallback，该修复已跟。"
     }
   ]
 }

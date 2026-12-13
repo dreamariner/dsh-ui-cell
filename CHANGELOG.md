@@ -2,6 +2,29 @@
 
 本文件记**发出去的版本**。开发中的变更看 `docs/issues/`（每条一个 issue，收尾即归档）。
 
+## 0.9.0 — 2026-12-13
+
+### 基线升级（DSH 0.2.2-rc.5 → 0.3.0-rc.1）
+
+- **组件源基线整体升到 rc.1**（`dshVersion` / `dshCommit`：bb6cdc3826），上游
+  ui-primitives 全部挪进 `src/client/`，全部 upstream 路径随迁。React 19 类型面：
+  `useRef` 无参初始化改 `undefined`、`inert` 用双版本惯用法（`INERT` 对象常量）、
+  `use-menu-submenu` 的 ref 类型 `| null`。
+- **新收录两件**（rc.1 上游新增）：`search-field`（菜单内搜索输入，依赖 icon）、
+  `use-ongoing-loader-clock`（state-dot 的相位时钟对，ongoing-loader-clock +
+  use-ongoing-loader-clock）。`menu` / `context-menu` / `state-dot` 的依赖闭包随之更新。
+- **46 个保真件按 rc.1 重导**（menu 家族 / shortcut-keys / button / tooltip / switch /
+  pill / state-dot / checkbox / connection-indicator / segmented-tabs / hover-card /
+  image-lightbox / zoom-controls / quote-preview / json-tree / clipboard / input.css 等），
+  偏离件的可跟部分也已跟：disclosure-row 的 `leading` 判定收紧（`open && expandable`）、
+  icons 的 check-circle-outline 官方重绘（circle 元素画法）、read-block / code-block 的
+  onWrap 提升为 useCallback、code-block 内联 banner 提为具名 CodeBanner、modal /
+  risk-confirmation / terminal-block / diff-block 的 rc.1 细节。
+- **宿主下限抬到 rc.1**（`minHostDsh: 0.3.0-rc.1`）：引用的 token 在 rc.2 清单里其实已齐，
+  抬下限的依据是整批组件面在 rc.1 的 React 19 类型与新形态上验证过，rc.2 宿主没有这套验证。
+  rc.1 token 快照留档 `tokens/official-tokens@0.3.0-rc.1.json`（净增 3 个 token，零删除）。
+- **消费端需要重新 `add --force` 的件**：本表全部 44 个改动条目（含新件 search-field）。
+
 ## 0.8.1 — 2026-12-10
 
 ### 缺陷修复（消费端需重新 `add --force` 才能吃到）

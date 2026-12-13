@@ -1,7 +1,7 @@
 /* 代码块的视觉基线（深suite `@deepseek/md` 的 code-block.css）。
  *
  * 上游来源：packages/client/ui-primitives/src/markdown/CodeBlock.module.css
- *           @ dsh v0.2.2-rc.5 (9c2670d3bc)
+ *           @ dsh v0.3.0-rc.1 (bb6cdc3826) (9c2670d3bc)
  * 高亮颜色不在这里：走 shiki 的 `--shiki-*` 变量表（src/shiki.css）。
  *
  * 与上游的差异：

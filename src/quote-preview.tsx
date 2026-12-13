@@ -1,10 +1,3 @@
-// 保真复制自 DSH 官方 ui-primitives。
-// 上游来源：packages/client/ui-primitives/src/QuotePreview.tsx @ dsh v0.2.2-rc.5 (9c2670d3bc)
-//
-// 2026-11-06 搬入（issue 005）：markdown 家族原先因「零依赖纪律」暂缓，现按分层纪律
-// 归入 content 档（带 npm 重依赖）。本文件是**机械搬运 + 导入路径改写**的产物，
-// 语义裁剪见 docs/issues/005（流式增量解析、DraggableImage、简化 LinkIcon、KaTeX CSS 文本化）。
-// 官方路径：QuotePreview.tsx → 本仓路径：quote-preview.tsx
 /** Shared compact presentation for draft and sent text quotes. */
 // ── 用法（生成物，勿手改：改 docs/wiki/demos/ 后跑 pnpm skill:usage）
 //   import { QuotePreview } from './quote-preview.tsx'
@@ -12,7 +5,6 @@
 //   <QuotePreview text={longText}
 // ────────────────────────────────────────────────────────────────────────
 
-import { useLayoutEffect, useRef, useState } from 'react'
 import type { JSX, MouseEvent as ReactMouseEvent } from 'react'
 import { IconCloseOutlineRegular } from './icons.tsx'
 import { HoverCard } from './hover-card.tsx'
@@ -51,9 +43,9 @@ export interface QuoteSummary {
 
 /** Presentation inputs for one compact quote excerpt. */
 export interface QuotePreviewProps {
-  /** Exact selected text rendered inline and exposed in a popover while clipped, unless `summary` replaces it. */
+  /** Exact selected text rendered inline on one ellipsized line and in full in the popover, unless `summary` replaces it. */
   readonly text: string
-  /** Readable replacement for `text`: its label renders inline and its popover opens on every hover. */
+  /** Readable replacement for `text`: its label and body render inline and the popover shows its fields. */
   readonly summary?: QuoteSummary | undefined
   /** Composer-only removal action; omit for inert sent quotes. */
   readonly removal?: QuotePreviewRemoval | undefined
@@ -61,27 +53,12 @@ export interface QuotePreviewProps {
 
 /**
  * Render one width-capped quote preview shared by editable drafts and sent messages.
- * Clipped excerpts open a content-sized, scrollable popover that fits within the viewport.
+ * CSS ellipsizes the single inline line; hovering opens a content-sized, scrollable popover that fits within the viewport.
+ * The popover opens whether or not the line is clipped, so mounting a quote reads no layout.
  * @param props - selected text, optional summary, and optional localized removal action.
- * @returns a non-navigating quote preview with a full-text popover only while clipped, or a summary popover.
+ * @returns a non-navigating quote preview with a full-text or summary popover.
  */
 export function QuotePreview({ text, summary, removal }: QuotePreviewProps): JSX.Element {
-  const sourceRef = useRef<HTMLSpanElement | null>(null)
-  const [truncated, setTruncated] = useState(false)
-  useLayoutEffect(() => {
-    const source = sourceRef.current
-    /* v8 ignore next -- the ref is attached before layout effects run. */
-    if (source === null) return
-    const measure = () => {
-      const clipped = source.scrollWidth > source.clientWidth
-      setTruncated(clipped)
-    }
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
-    observer.observe(source)
-    return () => { observer.disconnect() }
-  }, [text])
   const remove = (event: ReactMouseEvent<HTMLButtonElement>): void => {
     event.preventDefault()
     event.stopPropagation()
@@ -112,7 +89,7 @@ export function QuotePreview({ text, summary, removal }: QuotePreviewProps): JSX
             <IconCloseOutlineRegular size={12} className={css.closeMark} />
           </button>
         )}
-      <span ref={sourceRef} className={css.source} data-quote-preview-text="">
+      <span className={css.source} data-quote-preview-text="">
         {summary === undefined ? text : (
           <>
             <span aria-hidden="true">{summary.label}</span>
@@ -129,7 +106,6 @@ export function QuotePreview({ text, summary, removal }: QuotePreviewProps): JSX
       grouped
       fitContent
       openDelayMs={0}
-      disabled={summary === undefined && !truncated}
       anchor={preview}
       content={summary === undefined
         ? <span className={css.popoverText} data-quote-popover="" aria-hidden="true">{text}</span>

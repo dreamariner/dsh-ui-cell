@@ -96,6 +96,8 @@ import { StateDot } from '../ui/state-dot.tsx'
 
 props：`state` / `size` / `className` / `appearance`
 
+依赖：`use-ongoing-loader-clock`（`add` 自动带上）
+
 ### Checkbox
 
 受控复选框：原生 input 语义 + token 化外观
@@ -106,7 +108,7 @@ import { Checkbox } from '../ui/checkbox.tsx'
 <Checkbox checked={a} onChange={setA} label="启用自动整理" />
 ```
 
-props：`checked` / `onChange` / `label` / `disabled` / `title` / `className` / `modalAutofocus`
+props：`checked` / `onChange` / `label` / `disabled` / `title` / `className` / `modalAutofocus` / `indeterminate`
 
 ### Switch
 
@@ -118,7 +120,7 @@ import { Switch } from '../ui/switch.tsx'
 <Switch checked={on} onChange={setOn} label="自动归档" />
 ```
 
-props：`checked` / `onChange` / `label` / `disabled` / `title` / `className`
+props：`checked` / `onChange` / `label` / `disabled` / `title` / `className` / `autoFocus` / `describedBy`
 
 ### Icon
 
@@ -629,7 +631,7 @@ import { HoverCard } from '../ui/hover-card.tsx'
   content={<div style={{ color: 'var(--dsw-alias-hovercard-label-primary)' }}>…</div>} />
 ```
 
-props：`anchor` / `inline` / `fitContent` / `content` / `openDelayMs` / `disabled` / `grouped` / `variant` / `widthAnchorRef`
+props：`anchor` / `inline` / `fitContent` / `content` / `openDelayMs` / `disabled` / `grouped` / `variant` / `widthAnchorRef` / `side` / `gap` / `surface`
 
 依赖：`pointer-grace` / `overlay-top-margin` / `clipboard`（`add` 自动带上）
 
@@ -660,9 +662,9 @@ import { Menu } from '../ui/menu.tsx'
 <Menu items={[{ id: 'export', label: '导出', submenu: [{ id: 'md', label: 'Markdown' }] }]} />
 ```
 
-props：`children` / `shortcut` / `icon` / `current` / `disabled` / `disabledReason` / `danger` / `separatorBefore` / `onSelect` / `open` / `contextual` / `isExternalTrigger` / `returnFocus` / `exiting` / `autoFocus` / `anchor` / `items` / `submenuBackLabel` / `footer` / `selectedId` / `selectedIds` / `onClose` / `align` / `side` / `portal` / `closeOnPointerLeave` / `dense` / `compact` / `selection` / `anchorRef` / `anchorPoint` / `minWidthFromAnchor` / `className` / `listClassName`
+props：`children` / `shortcut` / `icon` / `current` / `disabled` / `disabledReason` / `danger` / `separatorBefore` / `onSelect` / `open` / `contextual` / `isExternalTrigger` / `returnFocus` / `exiting` / `autoFocus` / `anchor` / `items` / `submenuBackLabel` / `footer` / `search` / `maxVisibleRows` / `selectedId` / `selectedIds` / `onClose` / `align` / `side` / `portal` / `closeOnPointerLeave` / `dense` / `compact` / `selection` / `anchorRef` / `anchorPoint` / `minWidthFromAnchor` / `className` / `listClassName`
 
-依赖：`modal-layer` / `pointer-grace` / `focus` / `keyboard-composition` / `shortcut-keys` / `tooltip`（`add` 自动带上）
+依赖：`modal-layer` / `pointer-grace` / `focus` / `keyboard-composition` / `shortcut-keys` / `tooltip` / `search-field`（`add` 自动带上）
 
 ### ContextMenu
 
@@ -987,6 +989,8 @@ import { ImageLightbox } from '../ui/image-lightbox.tsx'
 
 props：`src` / `alt` / `labels` / `onClose` / `contextMenuProps`
 
+依赖：`modal-layer`（`add` 自动带上）
+
 ### ZoomControls
 
 缩放控制条：+/-/重置与缩放比菜单
@@ -1078,4 +1082,4 @@ import { DetailDocument } from '../ui/detail-document.tsx'
 ---
 
 没有 demo 的条目（用法请直接读源码）：
-`foundation` / `style-injector` / `animated-rows` / `user-message-bubble` / `focus` / `use-prefers-reduced-motion` / `keyboard-composition` / `modal-layer` / `pointer-grace` / `overlay-top-margin` / `anchored-position` / `dismiss-on-outside-pointer` / `command` / `carousel` / `sidebar-nav` / `chart` / `clipboard` / `clipboard-copy` / `code-highlighting` / `head-tail-cap` / `web-block`
+`foundation` / `style-injector` / `animated-rows` / `user-message-bubble` / `focus` / `use-prefers-reduced-motion` / `keyboard-composition` / `modal-layer` / `pointer-grace` / `overlay-top-margin` / `anchored-position` / `dismiss-on-outside-pointer` / `command` / `carousel` / `sidebar-nav` / `chart` / `clipboard` / `clipboard-copy` / `code-highlighting` / `head-tail-cap` / `web-block` / `use-ongoing-loader-clock` / `search-field`

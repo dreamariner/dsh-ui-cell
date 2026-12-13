@@ -1,6 +1,6 @@
 /* shiki 主题变量：语法高亮的调色板。
  *
- * 上游对应：packages/client/ui-theme/src/styles/shiki.css @ dsh v0.2.2-rc.1 (66491b05e3)
+ * 上游对应：packages/client/ui-theme/src/styles/shiki.css @ dsh v0.3.0-rc.1 (bb6cdc3826) (66491b05e3)
  *
  * 机制：shiki 的 css-variables 主题把每个 token 颜色写成 `--shiki-*` 自定义属性，
  * 这里给出这些属性的值。亮色在 `:root`，暗色在 `body[data-ds-dark-theme]` 覆盖，

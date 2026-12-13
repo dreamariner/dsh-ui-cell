@@ -165,7 +165,15 @@ describe('token 存在性（拼错 = 样式静默失效）', () => {
   // 官方复制件的原样引用豁免（保真优先，带理由）：
   // --dsl-command-whitespace：官方命名空间疑为 dsl 笔误的跨组件覆盖钩子，CommandText 消费侧带
   // fallback（pre），定义方在 TerminalBlock/ui-tool；保真保留。
-  const EXISTENCE_EXCEPTIONS = new Map<string, string[]>([['command-text.css', ['--dsl-command-whitespace']]])
+  // --dsh-search-field-height：SearchField 的宿主侧高度钩子（Menu.module.css 的 .search 按
+  // 行高设值，消费侧带 32px fallback），setter 在 Menu 条目、消费在本条目，跨条目故登记。
+  // --dsh-state-dot-phase：ongoing-loader-clock 写入、state-dot.css 消费的动画相位延迟
+  //（带 0ms fallback），setter 与消费者分属两个条目，跨条目故登记。
+  const EXISTENCE_EXCEPTIONS = new Map<string, string[]>([
+    ['command-text.css', ['--dsl-command-whitespace']],
+    ['search-field.css', ['--dsh-search-field-height']],
+    ['state-dot.css', ['--dsh-state-dot-phase']],
+  ])
 
   it('组件引用的每个 var(--x) 都是官方清单里的 token（或宿主上下文变量）', () => {
     // CSS 规范：var() 解析失败 → 整条声明被静默丢弃 → 样式不生效且**无任何报错**。
@@ -308,7 +316,7 @@ describe('与上游同步（需要 DSH_CHECKOUT，缺省跳过）', () => {
       readFileSync(join(import.meta.dirname, '..', 'tokens', 'official-tokens.json'), 'utf8'),
     ) as { source: string; dshVersion: string; dshCommit: string; hostContextVariables: string[] }
     expect(manifest.source).toContain('ui-theme')
-    expect(manifest.dshVersion).toMatch(/^0\.2\./)
+    expect(manifest.dshVersion).toMatch(/^0\.(2|3)\./)
     expect(manifest.dshCommit).toMatch(/^[0-9a-f]{40}$/)
     expect(manifest.hostContextVariables).toContain('--dsh-frame-chrome-top')
   })
