@@ -1,8 +1,14 @@
 ---
-title: 上游跟进 DSH v0.3.0-rc.1（整批升级 + React 19 类型面 + 目录随迁）
+id: 048
 type: chore
+title: 上游跟进 DSH v0.3.0-rc.1（整批升级 + React 19 类型面 + 目录随迁）
 status: done
-date: 2026-12-13
+priority: P2
+labels: [上游跟进]
+created: 2026-12-13
+updated: 2026-12-13
+assignee: jianan
+related: []
 ---
 
 # 048 · chore · 上游跟进 DSH v0.3.0-rc.1

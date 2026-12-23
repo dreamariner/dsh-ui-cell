@@ -11,6 +11,11 @@ npm i -D @dreamariner/dsh-ui-cell
 npx dsh-ui-cell add button input tag --to path/to/plugin
 ```
 
+## 文档导航
+
+- 当前状态与手册：[docs/wiki/index.md](docs/wiki/index.md)
+- 需求与迭代跟踪：[docs/issues/AGENTS.md](docs/issues/AGENTS.md)
+
 ## 为什么
 
 DSH 官方插件开发规范明文禁止第三方插件 load 官方 Harness Client 包（含 `@deepseek-ai/dsh-client-ui-primitives`），并给出 sanctioned 的替代路径：**把 primitive 的 markup、CSS、行为复制进插件源码，类名改前缀，样式只引用 `--dsw-alias-*` token**。

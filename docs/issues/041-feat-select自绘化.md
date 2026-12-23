@@ -2,7 +2,7 @@
 id: 041
 type: feat
 title: select 自绘化（对齐 shadcn：portal 弹层替代原生 select 弹层）+ config-field 同款跟进
-status: open
+status: todo
 priority: P2
 labels: [组件, 行为, a11y, 消费端]
 created: 2026-11-29

@@ -2,9 +2,11 @@
 
 本文件记**发出去的版本**。开发中的变更看 `docs/issues/`（每条一个 issue，收尾即归档）。
 
+## [Unreleased]
+
 ## 0.9.0 — 2026-12-13
 
-### 基线升级（DSH 0.2.2-rc.5 → 0.3.0-rc.1）
+### Changed（DSH 0.2.2-rc.5 → 0.3.0-rc.1）
 
 - **组件源基线整体升到 rc.1**（`dshVersion` / `dshCommit`：bb6cdc3826），上游
   ui-primitives 全部挪进 `src/client/`，全部 upstream 路径随迁。React 19 类型面：
@@ -27,7 +29,7 @@
 
 ## 0.8.1 — 2026-12-10
 
-### 缺陷修复（消费端需重新 `add --force` 才能吃到）
+### Fixed（消费端需重新 `add --force` 才能吃到）
 
 - **popover root 在纵向 flex 父容器里被拉伸，导致「点弹层外部不关闭」**：
   `.root` 是 `display: inline-flex` 的 span，作为 column flex 的 flex item 时默认
@@ -42,7 +44,7 @@
 
 ## 0.8.0 — 2026-12-07
 
-### 新能力（消费端重新 `add --force` 才能吃到）
+### Added（消费端重新 `add --force` 才能吃到）
 
 - **select 支持级联子菜单（经典级联菜单）**：`options[].children` 挂上子弹后，一级项
   变成「可展开的父项」—— **鼠标悬停该项，子弹菜单贴着它的右侧展开**（顶边对齐那一行），
@@ -74,7 +76,7 @@
   已经用悬停展开子弹的原生方式解决了那个需求，受控开合失去用途；删掉后 Select 的
   状态面回到单一真源，少一套可能不同步的外部状态。**要重新 add 的条目**：select。
 
-### 修复（消费端重新 `add --force` 才能吃到）
+### Fixed（消费端重新 `add --force` 才能吃到）
 
 - **select 级联：子弹落位按实时几何现算（否则会被误判成「右边放不下」）**：侧滑面板
   入场有动画，悬停那一刻一级列表可能还在动，量到的行坐标是偏的，子弹会被判成
@@ -102,7 +104,7 @@
 
 ## 0.7.0 — 2026-11-29
 
-### 新能力与改进（消费端重新 `add --force` 才能吃到）
+### Added与改进（消费端重新 `add --force` 才能吃到）
 
 - **select 自绘化（issue 041，shadcn 同构）**：放弃原生 `<select>`，弹层 portal 到 body
   （combobox 同款锚定与外点关闭），Windows / Linux 上「展开列表是页面外系统控件、页面
@@ -152,7 +154,7 @@
   新手教程第 1 步与 skill 高频坑表。**注意**：存量消费端首轮重 add 时必须显式传
   各自已有前缀（首次生成 manifest 以当轮参数为准），之后 manifest 开始护航。
 
-### 修复（消费端重新 `add --force` 才能吃到）
+### Fixed（消费端重新 `add --force` 才能吃到）
 
 - **趋势图的柱组与刻度标签没对齐（issue 042）**：柱有 16px 宽度上限、不满槽宽，
   而 `.barStack` 没写 `justify-content`，整组柱按 flex-start 贴槽左沿；刻度标签居槽心、
@@ -170,7 +172,7 @@
 
 ## 0.6.1 — 2026-11-20
 
-### 修复（消费端重新 `add --force` 才能吃到）
+### Fixed（消费端重新 `add --force` 才能吃到）
 
 - **发射的 styles 文本剥掉 `:global(...)` 外壳**（issue 038）：复制件的 styles 是
   运行期 `<style>` 注入的**纯 CSS 文本**，没有任何构建管线再处理它；浏览器不认
@@ -203,7 +205,7 @@
 - **新增条目**：`menu-row` / `submenu-panel` / `use-menu-submenu` / `menu-submenu-position`
   （上游 rc.5 拆出来的菜单族），以及 `sidebar-nav`（本仓自有侧栏导航）。
 
-### 新能力与改进
+### Added与改进
 
 - **组件用法速查**（`skills/dsh-ui-cell/references/components.md`，随包分发）：77 个组件的
   一句话说明 + 最小可用片段 + 可接的 props 字段名 + 依赖，从文档站 demo 生成，不会漂移。
@@ -217,7 +219,7 @@
 - **动效统一官方三档**：`--ds-transition-duration{,-fast,-slow}` + `--ds-ease-in-out`，
   自有件禁字面时长与字面曲线，带动画的组件有 `prefers-reduced-motion` 降级。
 
-### 修复
+### Fixed
 
 - Resizable 拖动跟手（百分比按条中心反解）+ 松手三路收尾（不再误触）
 - Collapsible / DisclosureRow 展开收起有动画（grid 过渡 / 相位状态机）

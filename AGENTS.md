@@ -9,6 +9,13 @@
 > 与 seed-forge/dsh-plugin-ui-components（插件外壳与契约层）层级互补。
 > 本仓曾用名 dsh-ui-kit，2026-11-06 因与上述运行时库同名而改（docs/issues/003）。
 
+## 文档导航
+
+- 人类入口与快速开始：[README.md](README.md)
+- 当前状态与手册：[docs/wiki/index.md](docs/wiki/index.md)
+- 需求与迭代跟踪：[docs/issues/AGENTS.md](docs/issues/AGENTS.md)
+- 版本变更记录：[CHANGELOG.md](CHANGELOG.md)
+
 ## 项目定位
 
 DSH 官方插件开发规范（`packages/preset/agent-preset/skills/cordis-plugin-development/references/practices.md`）明文禁止第三方插件 load 官方 Harness Client 包（含 `@deepseek-ai/dsh-client-ui-primitives`），并给出 sanctioned 的替代路径：**把 primitive 的 markup、CSS、行为复制进插件源码，类名改前缀，样式只引用 `--dsw-alias-*` token**。

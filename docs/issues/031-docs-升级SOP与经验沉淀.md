@@ -1,6 +1,6 @@
 ---
 id: 031
-type: chore
+type: docs
 title: 沉淀 DSH 升级经验：八步 SOP（docs/wiki/05）+ 十个教训 + 版本注记一致性护栏
 status: done
 priority: P2
